@@ -1,33 +1,1275 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'self'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mark It!</title><style>*{box-sizing:border-box}body{margin:0;background:#f7f4ed;color:#182b49;font:15px system-ui}header{background:#182b49;color:white;padding:22px 5%;display:flex;align-items:center;justify-content:space-between}h1{margin:0}em{color:#ff7770;font-style:normal}main{max-width:1100px;margin:auto;padding:24px}nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}button{border:0;border-radius:9px;padding:12px 16px;background:#182b49;color:white;cursor:pointer;font:inherit}button.alt{background:#e8eaf0;color:#182b49}section{background:white;border:1px solid #e6e1d7;border-radius:16px;padding:22px;margin-bottom:16px}label{display:block;font-weight:600;margin:12px 0 5px}input,textarea,select{width:100%;padding:11px;border:1px solid #cbd1da;border-radius:8px;font:inherit;color:inherit}textarea{min-height:100px} .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.criterion{display:grid;grid-template-columns:1fr 85px 85px 40px;gap:8px;margin:8px 0;align-items:center}.muted{color:#64748b;font-size:13px}.score{font-size:38px;font-weight:bold;color:#238461}img{max-width:100%;max-height:450px}article[hidden]{display:none} @media(max-width:650px){.grid{grid-template-columns:1fr}main{padding:12px}.criterion{grid-template-columns:1fr 65px 65px 35px}}@media print{header,nav,button,.no-print{display:none}section{border:0}}header{position:sticky;top:0;z-index:5;box-shadow:0 4px 20px #182b4918}main{max-width:1400px}section{box-shadow:0 8px 30px #182b4909}nav{background:white;padding:10px;border-radius:14px}nav button{background:#edf0f5;color:#182b49}nav button.active{background:#182b49;color:white}h2{font-size:28px;letter-spacing:-1px}button:hover{filter:brightness(.93)}.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.pagewrap{position:relative;display:block;margin:12px 0;max-width:100%;width:fit-content}.pagewrap img{display:block;max-height:none;width:100%}.pagewrap canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}.libraryrow{display:flex;gap:8px;align-items:center;padding:12px 0;border-bottom:1px solid #eee}.libraryrow span{flex:1}.report{white-space:pre-wrap}.hero{background:#182b49;color:white;border:0}.hero button{background:#e95b58}.hero button.alt{background:#fff8ea;color:#182b49}@media print{body{background:white}body.print-report main>article{display:none!important}body.print-report #report{display:block!important}body.print-report #report section{box-shadow:none}} </style><header><div><h1>MARK <em>IT!</em></h1><small>Scan. Correct. Assess.</small></div><small>Teacher Studio · V4 · Privacy First</small></header><main><nav id="nav"></nav><article id="home"><h2>Mon atelier de correction</h2><section class="hero"><h3 id="summary"></h3><p id="stats"></p><button onclick="go('setup')">Créer ou modifier l’évaluation</button> <button class="alt" onclick="demo()">Charger un exemple fictif</button></section><section><h3>Copies validées</h3><div id="records"></div><button onclick="csv()">Exporter CSV</button></section></article><article id="setup" hidden><h2>Assessment Builder</h2><section><label>Titre</label><input id="title"><label>Niveau</label><select id="level"><option>6e</option><option>5e</option><option>4e</option><option>3e</option><option>Lycée</option></select><label>Consigne</label><textarea id="task"></textarea><label>Objectifs linguistiques</label><textarea id="objectives"></textarea><label>Adaptations pédagogiques (sans diagnostic ni nom)</label><textarea id="adapt"></textarea><button onclick="save();go('rubric')">Enregistrer et définir le barème</button></section></article><article id="rubric" hidden><h2>Rubric Builder</h2><section><p class="muted">Suggestion locale à partir de mots-clés de la consigne, à adapter. La suggestion locale reste disponible hors ligne.</p><button onclick="suggest()">Proposer un barème /20</button> <button class="alt" onclick="s.r.push({n:'Nouveau critère',m:2});save();rubric()">Ajouter un critère</button><button onclick="aiRubric()">Générer le barème avec IA</button><div id="criteria"></div><h3 id="total"></h3><button onclick="save();go('scan')">Passer à la copie</button></section></article><article id="scan" hidden><h2>Smart Scan & Teacher Review</h2><div class="grid"><section><label>Code de copie (sans nom)</label><input id="student" placeholder="Copie 01"><label>Photos de la copie (plusieurs pages)</label><input type="file" accept="image/*" multiple id="photos"><label>Prendre une photo</label><input type="file" accept="image/*" capture="environment" id="camera"><div class="toolbar"><button class="alt" onclick="rotatePage()">Rotation 90°</button><button class="alt" onclick="contrastPage()">Contraste</button><button class="alt" onclick="cropPage()">Recadrer</button><button class="alt" onclick="undoInk()">Annuler trait</button><input id="inkColor" type="color" value="#e95b58" style="width:45px;padding:3px" aria-label="Couleur annotation"></div><label>Page active</label><select id="pageSelect"></select><div id="preview"></div><p class="muted">Dessiner directement sur la photo. Les annotations restent locales et peuvent être exportées.</p><button class="alt" onclick="exportInk()">Exporter la page annotée</button><p class="muted">Images affichées localement, non sauvegardées. Anonymiser intégralement les pages avant tout envoi.</p><div class="toolbar"><button class="alt" onclick="maskMode=!maskMode;this.textContent=maskMode?'Masquage actif : tracer un rectangle':'Masquer une zone'">Masquer une zone</button></div><p class="muted">Le rectangle noir est fusionné dans les pixels de la page, sans possibilité de le retirer dans l’application. Le fichier original sur votre appareil reste inchangé.</p><label><input style="width:auto" type="checkbox" id="anonymous"> J’ai vérifié toutes les pages et retiré les informations identifiantes.</label><button onclick="aiGrade()">Analyser avec IA locale</button><button class="alt" onclick="clearPages()">Retirer les pages</button><p id="aiStatus" role="status"></p><label>Transcription fidèle</label><textarea id="transcript"></textarea></section><section><label>Correction et explications</label><textarea id="feedback"></textarea><h3>Évaluation par critère</h3><div id="grading"></div><div class="score" id="score"></div><label>Passages incertains</label><textarea id="uncertain"></textarea><label>Remédiation</label><textarea id="remediation"></textarea><label>Appréciation</label><textarea id="comment"></textarea><button onclick="validate()">Valider la copie</button> <button class="alt" onclick="window.print()">Imprimer / PDF</button></section></div></article><article id="settings" hidden><h2>Confidentialité</h2><section><p>Mode local uniquement. Aucun service IA externe, traceur ou CDN. Les photos restent en mémoire. Les notes et textes peuvent être conservés dans le navigateur, sans chiffrement applicatif.</p><label><input type="checkbox" style="width:auto" id="persist"> Conserver les données après fermeture (appareil de confiance)</label><label>Durée de conservation des copies validées</label><select id="retention"><option value="1">1 jour</option><option value="7">7 jours</option><option value="30">30 jours</option></select><p class="muted">Purge à l’ouverture et pendant l’utilisation. Les exports et fichiers originaux ne sont pas supprimés.</p><button onclick="purge();home();alert('Purge effectuée')">Purger les copies expirées</button> <button onclick="wipe()">Effacer toutes les données Mark It!</button><hr><p>IA locale : lancer le serveur fourni et Ollama avec un modèle multimodal installé. Aucun téléchargement de modèle n’est lancé par Mark It!</p><input id="endpoint" type="hidden"><p>Ne pas saisir de noms, diagnostics ou informations confidentielles. Vérifier les règles de l’établissement avant usage réel.</p><button onclick="if(confirm('Cet export peut contenir des données personnelles. Le conserver en lieu sûr ?'))download(JSON.stringify(s,null,2),'mark-it-backup.json','application/json')">Exporter la sauvegarde</button><label>Restaurer une sauvegarde</label><input type="file" accept=".json" onchange="restore(this)"></section></article><article id="library" hidden><h2>Rubric Library</h2><section><button onclick="storeRubric()">Enregistrer le barème actuel</button><div id="libraryList"></div></section></article><article id="assessments" hidden><h2>Assessment Manager</h2><section><label>Classe</label><input id="className" placeholder="5e A"><button onclick="storeAssessment()">Enregistrer cette évaluation</button> <button class="alt" onclick="newAssessment()">Nouvelle évaluation</button><div id="assessmentList"></div></section></article><article id="report" hidden><h2>Smart Report</h2><section><div id="reportBody" class="report"></div><button onclick="printReport()">Imprimer / PDF</button></section></article></main><script>const $=id=>document.getElementById(id);let s;try{s=JSON.parse(localStorage.getItem('markitV4'))}catch{}s=s||{title:'',level:'5e',task:'',objectives:'',adapt:'',r:[],records:[]};let marks=[];const fields=['title','level','task','objectives','adapt'];fields.forEach(k=>{$(k).value=s[k]||'';$(k).oninput=()=>save()});function save(){fields.forEach(k=>s[k]=$(k).value);if(localStorage.getItem('markitPersist')==='yes')localStorage.setItem('markitV4',JSON.stringify(s))}function el(tag,txt){let e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;return e}function go(id){document.querySelectorAll('article').forEach(e=>e.hidden=e.id!==id);if(id==='home')home();if(id==='rubric')rubric();if(id==='scan')grading();if(id==='library')renderLibrary();if(id==='assessments')renderAssessments();if(id==='report')renderReport();document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id))}[['home','Accueil'],['setup','Évaluation'],['rubric','Barème'],['scan','Scanner & corriger'],['library','Mes barèmes'],['assessments','Mes évaluations'],['report','Fiche correction'],['settings','Paramètres']].forEach(([id,n])=>{let b=el('button',n);b.dataset.page=id;b.onclick=()=>go(id);$('nav').append(b)});function suggest(){let t=s.task.toLowerCase();let specific=/poem|poème|rime/.test(t)?'Forme poétique et créativité':/dialog|dialogue/.test(t)?'Interaction et cohérence du dialogue':'Organisation et cohérence';if(s.r.length&&!confirm('Remplacer le barème actuel ?'))return;s.r=[{n:'Respect de la consigne',m:5},{n:'Vocabulaire',m:4},{n:'Structures attendues',m:5},{n:'Correction de la langue',m:4},{n:specific,m:2}];marks=[];save();rubric()}function rubric(){let d=$('criteria');d.replaceChildren();s.r.forEach((c,i)=>{let row=el('div');row.className='criterion';let n=el('input');n.value=c.n;n.oninput=()=>{c.n=n.value;save()};let m=el('input');m.type='number';m.min=0;m.step=.5;m.value=c.m;m.oninput=()=>{c.m=Math.max(0,+m.value||0);save();total()};let b=el('button','×');b.onclick=()=>{s.r.splice(i,1);marks=[];save();rubric()};row.append(n,m,el('span','points'),b);d.append(row)});total()}function max(){return s.r.reduce((a,c)=>a+c.m,0)}function total(){$('total').textContent='Total : '+max()+' points'}function grading(){let d=$('grading');d.replaceChildren();s.r.forEach((c,i)=>{let l=el('label',c.n+' / '+c.m),n=el('input');n.type='number';n.min=0;n.max=c.m;n.step=.5;n.value=marks[i]??'';n.oninput=()=>{marks[i]=n.value===''?undefined:Math.min(c.m,Math.max(0,+n.value));score()};d.append(l,n)});score()}function score(){$('score').textContent=marks.reduce((a,b)=>a+(b||0),0)+' / '+max()}let pages=[];function showFiles(e){for(let f of e.target.files){pages.push(f);addPage(f)}}$('photos').onchange=showFiles;$('camera').onchange=showFiles;function validate(){if(!s.r.length||s.r.some((c,i)=>marks[i]===undefined)||!$('student').value.trim()){alert('Renseigner un identifiant et tous les critères.');return}s.records.push({created:Date.now(),assessment:s.title,className:$('className').value,student:$('student').value,score:marks.reduce((a,b)=>a+(b||0),0),max:max(),criteria:s.r.map((c,i)=>({...c,score:marks[i]})),transcript:$('transcript').value,feedback:$('feedback').value,comment:$('comment').value,uncertain:$('uncertain').value,remediation:$('remediation').value});save();marks=[];['student','transcript','feedback','comment','photos','camera'].forEach(k=>$(k).value='');clearPages();$('uncertain').value='';$('remediation').value='';grading();alert('Copie enregistrée. Prêt pour la suivante.')}function home(){$('summary').textContent=s.title||'Aucune évaluation configurée';let r=s.records.filter(x=>x.assessment===s.title);$('stats').textContent=r.length+' copie(s) · Moyenne /20 : '+(r.length?(r.reduce((a,x)=>a+(x.max?20*x.score/x.max:0),0)/r.length).toFixed(1):'—');$('records').replaceChildren();s.records.forEach(x=>{let p=el('p',x.assessment+' · '+x.student+' — '+x.score+'/'+x.max+' · '+x.comment);let b=el('button','Fiche');b.className='alt';b.onclick=()=>{selectedRecord=x;go('report')};p.append(' ',b);$('records').append(p)})}function download(t,n,type){let a=el('a');a.href=URL.createObjectURL(new Blob([t],{type}));a.download=n;a.click()}function csv(){let q=v=>'"'+String(v??'').replaceAll('"','""').replace(/^[=+@-]/,"'$&")+'"';download('\ufeff'+[['Évaluation','Copie','Note','Total','Appréciation'],...s.records.map(x=>[x.assessment,x.student,x.score,x.max,x.comment])].map(r=>r.map(q).join(';')).join('\n'),'mark-it-notes.csv','text/csv')}function restore(i){let f=i.files[0];if(!f)return;f.text().then(t=>{let x=JSON.parse(t);if(!Array.isArray(x.r)||!Array.isArray(x.records))throw Error();if(confirm('Remplacer les données locales ?')){s=x; s.library=s.library||[];s.assessments=s.assessments||[];fields.forEach(k=>$(k).value=s[k]||'');save();purge();go('home')}}).catch(()=>alert('Sauvegarde invalide'))}function demo(){if(!confirm('Charger une évaluation fictive à la place du barème actuel ?'))return;$('title').value='American Poetry — exemple fictif';$('level').value='5e';$('task').value='Write a short poem about the USA using can + BV and like + V-ing.';save();s.r=[{n:'Consigne',m:4},{n:'Vocabulaire',m:4},{n:'Structures attendues',m:6},{n:'Correction',m:4},{n:'Créativité',m:2}];marks=[3,3,3,3,2];$('student').value='DEMO';$('transcript').value='I can riding horses. I like eat burgers.';$('feedback').value='I can ride horses. I like eating burgers. Après can : base verbale. Après like : V-ing attendu ici.';$('comment').value='Des idées pertinentes. Revoir les structures verbales.';save();go('scan')}home();
-$('endpoint').value=localStorage.getItem('markitEndpoint')||'http://localhost:8787';
-function clearPages(){for(const im of $('preview').querySelectorAll('img'))URL.revokeObjectURL(im.src);pages=[];$('preview').replaceChildren();$('pageSelect').replaceChildren();$('photos').value='';$('camera').value='';$('anonymous').checked=false;}
-let busy=false;async function requestAI(kind,payload){if(busy)throw Error('Analyse en cours.');if(!['localhost','127.0.0.1'].includes(location.hostname))throw Error('Ouvrir via le serveur local fourni.');if(!confirm('Analyser ces données sur le modèle local ? Aucun service distant ne doit être configuré.'))throw Error('Analyse annulée.');busy=true;try{let r=await fetch('/api/'+kind,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(240000)});let j=await r.json();if(!r.ok)throw Error(j.error);return j}finally{busy=false}}
-function context(){save();return {level:s.level,task:s.task,objectives:s.objectives,rubric:s.r};}
-async function aiRubric(){try{if(!s.task.trim())throw Error('Renseigner la consigne.');let target=Number(prompt('Barème sur combien de points ?', '20'));if(!Number.isFinite(target)||target<=0||target>1000)return;if(s.r.length&&!confirm('Remplacer le barème actuel ?'))return;let j=await requestAI('rubric',{...context(),target});if(!Array.isArray(j.criteria)||!j.criteria.length||j.criteria.some(c=>typeof c.n!=='string'||!Number.isFinite(c.m)||c.m<=0)||Math.abs(j.criteria.reduce((a,c)=>a+c.m,0)-target)>0.001)throw Error('Barème IA invalide : aucun changement.');s.r=j.criteria.map(c=>({n:c.n+(c.description?' — '+c.description:''),m:c.m}));marks=[];save();rubric();}catch(e){alert(e.message);}}
-function imageData(f){return new Promise((resolve,reject)=>{let r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(f);});}
-async function aiGrade(){try{if(busy)return;if(!s.task.trim()||!s.r.length||max()<=0)throw Error('Configurer la consigne et le barème.');if(!pages.length)throw Error('Ajouter au moins une photo.');if(!$('anonymous').checked)throw Error('Confirmer anonymisation et autorisation.');if(pages.length>8||pages.reduce((a,f)=>a+f.size,0)>12e6)throw Error('Maximum 8 pages et 12 Mo.');if(!confirm('Analyser les pages vérifiées et le barème sur cet ordinateur ?'))return;$('aiStatus').textContent='Analyse en cours…';let j=await requestAI('grade',{...context(),images:await Promise.all(pages.map(cleanImageData))});if(!Array.isArray(j.marks)||j.marks.length!==s.r.length||j.marks.some((m,i)=>!Number.isFinite(m.score)||m.score<0||m.score>s.r[i].m))throw Error('Notes IA invalides.');$('transcript').value=j.transcript||'';$('feedback').value=(j.errors||[]).map(e=>`${e.category} : ${e.original} → ${e.correction}\n${e.explanation}`).join('\n\n')+'\n\nJUSTIFICATION DU BARÈME\n'+j.marks.map((m,i)=>s.r[i].n+' : '+m.score+'/'+s.r[i].m+' — '+m.reason).join('\n');$('uncertain').value=(j.uncertain||[]).join('\n');$('remediation').value=j.remediation||'';$('comment').value=j.comment||'';marks=j.marks.map(m=>m.score);grading();$('aiStatus').textContent='Proposition reçue. Vérifier la transcription, les erreurs et chaque note avant validation.';}catch(e){$('aiStatus').textContent=e.message;}}
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<title>Mark It! — corriger ses copies vite et bien</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#fbf7ef;--card:#fff;--ink:#1d2b4f;--ink2:#5a6886;--line:#e8e1d3;--line2:#f1ece2;
+  --red:#e2463f;--red2:#fde8e6;--hl:#ffe36e;--mint:#21977a;--mint2:#dcf2ea;--sky:#3d7be0;--sky2:#e6efff;
+  --l0:#e2463f;--l0b:#fde8e6;--l1:#ec9a2c;--l1b:#fff0da;--l2:#6fae3a;--l2b:#ecf6e0;--l3:#21977a;--l3b:#dcf2ea;
+  --r:16px;--sh:0 1px 0 #e8e1d3,0 10px 30px -18px rgba(29,43,79,.35);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);background-image:radial-gradient(#e9e1cf 1px,transparent 1px);background-size:22px 22px;color:var(--ink);font:16px/1.45 'Atkinson Hyperlegible',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:'Bricolage Grotesque',system-ui,sans-serif;letter-spacing:-.02em;margin:0}
+h2{font-size:30px;font-weight:800}
+h3{font-size:19px;font-weight:800}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.hand{font-family:'Caveat',cursive}
+.muted{color:var(--ink2)}
+.small{font-size:13.5px}
 
-let selectedRecord=null;const clone=x=>JSON.parse(JSON.stringify(x));s.library=s.library||[];s.assessments=s.assessments||[];$('className').value=s.className||'';$('className').oninput=()=>{s.className=$('className').value;save()};
-function listRow(root,name,load,remove){let r=el('div');r.className='libraryrow';let b=el('button','Ouvrir');b.onclick=load;let d=el('button','Supprimer');d.className='alt';d.onclick=()=>{if(confirm('Supprimer cet élément ?'))remove()};r.append(el('span',name),b,d);root.append(r)}
-function storeRubric(){if(!s.r.length)return alert('Créer un barème.');let n=prompt('Nom du barème',s.title);if(!n)return;s.library.push({n,r:clone(s.r)});save();renderLibrary()}
-function renderLibrary(){let d=$('libraryList');d.replaceChildren();s.library.forEach((x,i)=>listRow(d,x.n,()=>{if(!confirm('Remplacer le barème actuel ?'))return;s.r=clone(x.r);marks=[];save();go('rubric')},()=>{s.library.splice(i,1);save();renderLibrary()}))}
-function storeAssessment(){save();if(!s.title.trim())return alert('Donner un titre.');let x={...Object.fromEntries(fields.map(k=>[k,s[k]])),r:clone(s.r),className:$('className').value};let i=s.assessments.findIndex(a=>a.title===x.title&&a.className===x.className);if(i>=0)s.assessments[i]=x;else s.assessments.push(x);save();renderAssessments()}
-function resetDraft(){clearPages();marks=[];['student','transcript','feedback','comment','uncertain','remediation'].forEach(k=>$(k).value='')}
-function renderAssessments(){let d=$('assessmentList');d.replaceChildren();s.assessments.forEach((x,i)=>listRow(d,x.title+' · '+x.className,()=>{if(!confirm('Ouvrir cette évaluation ? Le brouillon de copie sera effacé.'))return;resetDraft();fields.forEach(k=>$(k).value=x[k]||'');s.r=clone(x.r);$('className').value=s.className=x.className;save();go('setup')},()=>{s.assessments.splice(i,1);save();renderAssessments()}))}
-function newAssessment(){if(!confirm('Créer une évaluation vide ? Enregistrer d’abord les paramètres actuels.'))return;resetDraft();fields.forEach(k=>$(k).value=k==='level'?'5e':'');s.r=[];save();go('setup')}
-function renderReport(){let x=selectedRecord||s.records.at(-1);$('reportBody').textContent=x?[x.assessment,x.className,x.student,'NOTE : '+x.score+' / '+x.max,...x.criteria.map(c=>c.n+' : '+c.score+' / '+c.m),'TRANSCRIPTION',x.transcript,'CORRECTION',x.feedback,'PASSAGES INCERTAINS',x.uncertain,'APPRÉCIATION',x.comment,'REMÉDIATION',x.remediation].join('\n\n'):'Aucune copie validée.'}
-function printReport(){document.body.classList.add('print-report');window.print();document.body.classList.remove('print-report')}
-function addPage(f){let w=el('div');w.className='pagewrap';let im=el('img'),c=el('canvas');im.src=URL.createObjectURL(f);w.append(im,c);$('preview').append(w);let opt=el('option','Page '+pages.length);opt.value=pages.length-1;$('pageSelect').append(opt);$('pageSelect').value=opt.value;w.ink=[];im.onload=()=>{c.width=im.naturalWidth;c.height=im.naturalHeight};let ctx=c.getContext('2d'),down=false;function pos(e){let r=c.getBoundingClientRect();return [(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]}c.onpointerdown=e=>{if(maskMode){maskStart=pos(e);c.setPointerCapture(e.pointerId);return}down=true;c.setPointerCapture(e.pointerId);w.ink.push(ctx.getImageData(0,0,c.width,c.height));if(w.ink.length>5)w.ink.shift();ctx.beginPath();ctx.moveTo(...pos(e));ctx.strokeStyle=$('inkColor').value;ctx.lineWidth=Math.max(3,c.width/220);ctx.lineCap='round'};c.onpointermove=e=>{if(down){ctx.lineTo(...pos(e));ctx.stroke()}};c.onpointerup=e=>{down=false;if(maskStart){let a=maskStart;maskStart=null;burnMask(w,a,pos(e))}};c.onpointercancel=()=>{down=false;maskStart=null}}
-function activePage(){return $('preview').children[+$('pageSelect').value]}
-function undoInk(){let w=activePage();if(w?.ink.length)w.querySelector('canvas').getContext('2d').putImageData(w.ink.pop(),0,0)}
-async function transformPage(mode){let w=activePage();if(!w)return;let im=w.querySelector('img'),ink=w.querySelector('canvas');if(!im.naturalWidth)return; if(w.ink.length&&!confirm('Cette opération efface les annotations de cette page. Continuer ?'))return;let c=el('canvas'),a=im.naturalWidth,b=im.naturalHeight,ctx=c.getContext('2d');c.width=mode==='rotate'?b:a;c.height=mode==='rotate'?a:b;if(mode==='rotate'){ctx.translate(b,0);ctx.rotate(Math.PI/2)}if(mode==='contrast')ctx.filter='contrast(1.35)';if(mode==='crop'){let v=Number(prompt('Pourcentage à retirer sur chaque bord (0–40)', '5'));if(!Number.isFinite(v)||v<=0||v>40)return;let x=Math.round(a*v/100),y=Math.round(b*v/100);c.width=a-2*x;c.height=b-2*y;ctx.drawImage(im,x,y,c.width,c.height,0,0,c.width,c.height)}else ctx.drawImage(im,0,0);let blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));if(!blob)return;let i=Array.from($('preview').children).indexOf(w);pages[i]=new File([blob],'page.jpg',{type:'image/jpeg'});URL.revokeObjectURL(im.src);im.src=URL.createObjectURL(blob);w.ink=[];$('anonymous').checked=false}
-function rotatePage(){transformPage('rotate')}function contrastPage(){transformPage('contrast')}function cropPage(){transformPage('crop')}
-function exportInk(){let w=activePage();if(!w)return;let im=w.querySelector('img'),ink=w.querySelector('canvas'),c=el('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;let ctx=c.getContext('2d');ctx.drawImage(im,0,0);ctx.drawImage(ink,0,0);let a=el('a');a.href=c.toDataURL('image/png');a.download='mark-it-page-annotee.png';a.click()}
+/* ---------- top bar ---------- */
+.top{position:sticky;top:0;z-index:20;background:rgba(251,247,239,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1320px;margin:auto;display:flex;align-items:center;gap:18px;padding:10px 20px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;cursor:pointer}
+.logo-mark{font-family:'Bricolage Grotesque';font-weight:800;font-size:26px;line-height:1;position:relative}
+.logo-mark b{font-family:'Caveat';color:var(--red);font-size:34px;margin-left:4px}
+.logo-mark svg{position:absolute;left:-6px;bottom:-9px;width:120px;height:14px}
+.logo small{display:block;font-size:11.5px;color:var(--ink2);margin-top:6px;letter-spacing:.04em;text-transform:uppercase}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+.tab{padding:9px 14px;border-radius:999px;font-weight:700;font-size:14.5px;color:var(--ink2);display:flex;align-items:center;gap:7px}
+.tab:hover{background:#efe8da;color:var(--ink)}
+.tab.on{background:var(--ink);color:#fff}
+.tab .n{font-size:11px;background:var(--hl);color:var(--ink);border-radius:999px;padding:1px 7px}
+.tab[disabled]{opacity:.35;pointer-events:none}
+.evalchip{font-size:13px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 12px;max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-let maskMode=false,maskStart=null;
-async function burnMask(w,a,b){let im=w.querySelector('img'),c=el('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;let ctx=c.getContext('2d');ctx.drawImage(im,0,0);ctx.fillStyle='#000';ctx.fillRect(Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.abs(a[0]-b[0]),Math.abs(a[1]-b[1]));let blob=await new Promise(r=>c.toBlob(r,'image/png'));let i=Array.from($('preview').children).indexOf(w);if(i<0||!blob)return;pages[i]=new File([blob],'masked.png',{type:'image/png'});URL.revokeObjectURL(im.src);im.src=URL.createObjectURL(blob);w.ink=[];$('anonymous').checked=false;}
-async function cleanImageData(f){let bitmap=await createImageBitmap(f);let c=el('canvas');c.width=bitmap.width;c.height=bitmap.height;c.getContext('2d').drawImage(bitmap,0,0);bitmap.close();return c.toDataURL('image/jpeg',.92)}
-function purge(){let days=Number(localStorage.getItem('markitRetention')||7);s.records=s.records.filter(x=>x.created&&Date.now()-x.created<days*86400000);selectedRecord=null;save()}
-function wipe(){if(!confirm('Effacer les données locales Mark It, y compris les anciennes versions ? Les exports ne sont pas effacés.'))return;for(let k of ['markit','markitV4','markitPersist','markitRetention','markitEndpoint'])localStorage.removeItem(k);location.reload()}
-$('persist').checked=localStorage.getItem('markitPersist')==='yes';$('persist').onchange=()=>{if($('persist').checked){localStorage.setItem('markitPersist','yes');save()}else{localStorage.removeItem('markitPersist');localStorage.removeItem('markitV4')}};$('retention').value=localStorage.getItem('markitRetention')||'7';$('retention').onchange=()=>{localStorage.setItem('markitRetention',$('retention').value);purge()};purge();home();setInterval(()=>{purge();if(!$('home').hidden)home()},60000);
-</script></html>
+main{max-width:1320px;margin:auto;padding:26px 20px 80px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:22px}
+.stack>*+*{margin-top:18px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grow{flex:1}
+.spacer{flex:1}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:12px;font-weight:700;background:var(--ink);color:#fff;transition:transform .08s,filter .15s;white-space:nowrap}
+.btn:hover{filter:brightness(1.12)}
+.btn:active{transform:translateY(1px)}
+.btn.red{background:var(--red)}
+.btn.mint{background:var(--mint)}
+.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.btn.ghost:hover{border-color:var(--ink);filter:none}
+.btn.soft{background:#efe8da;color:var(--ink)}
+.btn.sm{padding:7px 12px;font-size:14px;border-radius:10px}
+.btn.big{padding:15px 24px;font-size:17px;border-radius:14px}
+.iconbtn{width:34px;height:34px;border-radius:10px;display:inline-grid;place-items:center;color:var(--ink2);font-size:17px}
+.iconbtn:hover{background:#efe8da;color:var(--ink)}
+
+/* forms */
+label.f{display:block;font-weight:700;font-size:14px;margin:0 0 6px}
+.inp,select.inp,textarea.inp{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;outline:none;transition:border-color .15s}
+.inp:focus{border-color:var(--ink)}
+textarea.inp{min-height:90px;resize:vertical;line-height:1.45}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:2fr 1fr 1fr;gap:16px}
+
+/* ---------- home ---------- */
+.hero{display:grid;grid-template-columns:1.3fr 1fr;gap:26px;align-items:center;margin-bottom:28px}
+.hero h1{font-size:44px;line-height:1.02;font-weight:800}
+.hero h1 .hl{background:linear-gradient(transparent 58%,var(--hl) 58%);padding:0 4px}
+.hero p{font-size:17.5px;color:var(--ink2);max-width:560px}
+.steps{display:grid;gap:10px}
+.step{display:flex;gap:14px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.step i{font-style:normal;font-family:'Caveat';font-size:30px;line-height:1;color:var(--red);width:22px;text-align:center}
+.step b{display:block}
+.evals{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.ev{position:relative;padding:18px 18px 16px;display:flex;flex-direction:column;gap:10px;cursor:pointer;transition:transform .12s}
+.ev:hover{transform:translateY(-2px)}
+.ev.cur{outline:3px solid var(--hl);outline-offset:-1px}
+.ev h3{font-size:20px;padding-right:30px}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:#f1ece2;color:var(--ink2)}
+.tag.red{background:var(--red2);color:var(--red)}
+.tag.mint{background:var(--mint2);color:var(--mint)}
+.bar{height:8px;background:#f1ece2;border-radius:99px;overflow:hidden}
+.bar>span{display:block;height:100%;background:var(--mint);border-radius:99px}
+.ev .acts{display:flex;gap:6px;margin-top:4px;flex-wrap:wrap}
+.ev .del{position:absolute;top:10px;right:10px}
+.empty{text-align:center;padding:46px 20px}
+.empty .hand{font-size:30px;color:var(--red)}
+
+/* ---------- setup ---------- */
+.setup{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+.sec-h{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.sec-h .num{font-family:'Caveat';font-size:30px;color:var(--red);line-height:1}
+.presets{display:flex;gap:8px;flex-wrap:wrap}
+.crit-ed{border:1.5px solid var(--line);border-radius:14px;padding:14px;background:#fffdf9}
+.crit-ed+.crit-ed{margin-top:12px}
+.crit-top{display:grid;grid-template-columns:1fr 96px auto;gap:10px;align-items:end}
+.lv-ed{display:grid;grid-template-columns:130px 70px 1fr;gap:8px;margin-top:8px;align-items:center}
+.lv-ed .dot{display:flex;align-items:center;gap:8px}
+.lv-ed .dot:before{content:'';width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.totalbox{display:flex;align-items:baseline;gap:8px;justify-content:flex-end}
+.totalbox .hand{font-size:40px;color:var(--red);line-height:1}
+.stick{position:sticky;top:86px}
+
+/* ---------- correction desk ---------- */
+.desk{display:grid;grid-template-columns:250px minmax(0,1fr) 330px;gap:18px;align-items:start}
+.roster{padding:12px;position:sticky;top:86px;max-height:calc(100vh - 110px);display:flex;flex-direction:column}
+.roster .list{overflow:auto;margin-top:8px;flex:1}
+.stu{display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:8px 10px;border-radius:10px;font-size:15px}
+.stu:hover{background:#f6f1e6}
+.stu.on{background:var(--ink);color:#fff}
+.stu .st{width:10px;height:10px;border-radius:50%;border:2px solid #cfc6b4;flex:none}
+.stu .st.done{background:var(--mint);border-color:var(--mint)}
+.stu .st.part{background:var(--hl);border-color:#e3c53c}
+.stu .st.abs{background:#bbb;border-color:#bbb}
+.stu .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stu .sc{font-weight:700;font-size:13.5px;opacity:.85}
+.progress{font-size:13px;color:var(--ink2);display:flex;justify-content:space-between;margin-top:8px}
+
+.paper{padding:0;overflow:hidden}
+.paper-h{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px dashed var(--line)}
+.paper-h .who{flex:1;min-width:0}
+.paper-h .who h2{font-size:28px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scorebub{text-align:center;min-width:120px}
+.scorebub .hand{font-size:52px;color:var(--red);line-height:.9;display:block}
+.scorebub small{font-size:12.5px;color:var(--ink2)}
+.crits{padding:8px 20px 18px}
+.crit{border-radius:14px;padding:12px 14px;margin-top:10px;border:2px solid transparent;transition:border-color .12s,background .12s}
+.crit.active{border-color:var(--ink);background:#fffdf7}
+.crit-h{display:flex;align-items:baseline;gap:10px;margin-bottom:9px}
+.crit-h b{font-size:16.5px;flex:1}
+.crit-h .pts{font-weight:700;font-size:15px;color:var(--ink2)}
+.crit-h .pts.has{color:var(--ink)}
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.chip{border-radius:12px;padding:9px 8px;text-align:center;background:var(--cb);color:var(--ink);border:2px solid transparent;font-weight:700;font-size:14px;line-height:1.2;transition:transform .08s}
+.chip small{display:block;font-weight:400;font-size:12.5px;opacity:.75;margin-top:2px}
+.chip:hover{border-color:var(--c)}
+.chip.on{background:var(--c);color:#fff;transform:scale(1.03);box-shadow:0 6px 14px -8px var(--c)}
+.chip .k{display:inline-block;font-size:11px;border:1px solid currentColor;border-radius:5px;padding:0 4px;margin-right:4px;opacity:.6}
+.desc{font-size:13.5px;color:var(--ink2);margin-top:7px;min-height:19px}
+.adj{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:var(--ink2)}
+.adj input{width:62px;padding:3px 6px;border:1px solid var(--line);border-radius:7px;text-align:center}
+.paper-f{display:flex;gap:10px;align-items:center;padding:14px 20px;border-top:1px dashed var(--line);background:#fffdf8;flex-wrap:wrap}
+.kbd{font-size:12.5px;color:var(--ink2)}
+.kbd kbd{font-family:inherit;font-size:11.5px;border:1px solid #cdc3b0;border-bottom-width:2px;border-radius:5px;padding:0 5px;background:#fff}
+.absent-note{padding:40px 20px;text-align:center}
+
+.side .card{padding:16px}
+.side .card+.card{margin-top:14px}
+.codes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.code{position:relative;border:1.5px solid var(--line);border-radius:10px;padding:7px 4px 6px;text-align:center;background:#fff;line-height:1.1}
+.code b{display:block;font-size:15px;color:var(--red)}
+.code span{font-size:11px;color:var(--ink2);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.code:hover{border-color:var(--red)}
+.code.has{background:var(--red2);border-color:var(--red)}
+.code .cnt{position:absolute;top:-8px;right:-6px;background:var(--red);color:#fff;font-size:11.5px;font-weight:700;border-radius:99px;min-width:21px;height:21px;display:grid;place-items:center;padding:0 5px}
+.code .minus{position:absolute;top:-8px;left:-6px;background:#fff;border:1.5px solid var(--red);color:var(--red);font-size:13px;font-weight:700;border-radius:99px;width:21px;height:21px;display:grid;place-items:center;line-height:1}
+.bank{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.bchip{font-size:13px;padding:5px 10px;border-radius:999px;background:#f3eee4;text-align:left}
+.bchip:hover{background:var(--hl)}
+.bank-cat{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2);font-weight:700;margin-top:10px;width:100%}
+
+/* ---------- copy (photo) ---------- */
+.seg{display:flex;gap:4px;background:#f1ece2;border-radius:12px;padding:4px;margin:12px 20px 0}
+.seg button{flex:1;padding:9px 10px;border-radius:9px;font-weight:700;font-size:14.5px;color:var(--ink2)}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 2px 8px -4px rgba(29,43,79,.3)}
+.copy{padding:12px 20px 16px}
+.copybar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.tool{padding:8px 11px;border-radius:10px;background:#f3eee4;font-weight:700;font-size:14px;display:inline-flex;gap:6px;align-items:center}
+.tool:hover{background:#e9e1cf}
+.tool.on{background:var(--ink);color:#fff}
+.tool .cc{background:var(--red);color:#fff;border-radius:6px;padding:0 6px;font-size:13px}
+.tool input{display:none}
+.copyscroll{max-height:72vh;overflow:auto;border-radius:12px;background:#ece6d8;padding:8px;border:1px solid var(--line)}
+.pages{margin:auto;display:flex;flex-direction:column;gap:8px;min-width:100%}
+.pg{position:relative;background:#fff;box-shadow:0 2px 10px -4px rgba(0,0,0,.25);line-height:0}
+.pg img{width:100%;height:auto;display:block;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.pg canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+.pg .pgtools{position:absolute;top:6px;right:6px;display:flex;gap:4px;line-height:1}
+.pg .pgtools button{background:rgba(255,255,255,.92);border-radius:8px;width:32px;height:32px;font-size:15px;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.pg .pgnum{position:absolute;top:6px;left:6px;background:rgba(29,43,79,.8);color:#fff;font-size:12px;padding:3px 8px;border-radius:6px;line-height:1.2}
+.dropz{border:2.5px dashed #cfc4ae;border-radius:16px;padding:38px 20px;text-align:center;background:#fffdf8}
+.dropz .hand{font-size:28px;color:var(--ink2)}
+.dropz .row{justify-content:center;margin-top:14px}
+.minicrits{margin-top:12px;display:grid;gap:6px}
+.mc{display:grid;grid-template-columns:minmax(0,1fr) repeat(4,58px) 52px;gap:5px;align-items:center;font-size:14px}
+.mc .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.mc .nm.act{color:var(--red)}
+.mc button{padding:6px 0;border-radius:8px;background:var(--cb);font-weight:700;font-size:13px;border:2px solid transparent}
+.mc button:hover{border-color:var(--c)}
+.mc button.on{background:var(--c);color:#fff}
+.mc .v{text-align:right;font-weight:700;font-size:13.5px;color:var(--ink2)}
+.code.sel{outline:3px solid var(--ink);outline-offset:1px}
+#annoprint{display:none}
+.ap{page-break-after:always;break-after:page}
+.ap-h{font:700 14px 'Atkinson Hyperlegible',sans-serif;margin-bottom:4mm}
+.ap img{width:100%;max-height:265mm;object-fit:contain;display:block}
+@media (max-width:860px){.mc{grid-template-columns:minmax(0,1fr) repeat(4,44px)}.mc .v{display:none}.copy{padding:10px}.seg{margin:10px 10px 0}}
+@media print{body.pc main{display:none!important}body.pc #annoprint{display:block}}
+
+/* ---------- bilan ---------- */
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.kpi{padding:16px 18px}
+.kpi .v{font-family:'Bricolage Grotesque';font-weight:800;font-size:34px;line-height:1.05}
+.kpi .l{font-size:13px;color:var(--ink2);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.bil{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.histo{display:flex;align-items:flex-end;gap:10px;height:170px;padding-top:12px}
+.histo .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.histo .b{width:100%;border-radius:8px 8px 3px 3px;background:var(--sky);min-height:3px}
+.histo .col:nth-child(-n+3) .b{background:var(--l1)}
+.histo .col:nth-child(-n+1) .b{background:var(--l0)}
+.histo .col:nth-last-child(-n+3) .b{background:var(--mint)}
+.histo .c{font-weight:700;font-size:14px}
+.histo .x{font-size:11.5px;color:var(--ink2);white-space:nowrap}
+.hbar{display:grid;grid-template-columns:170px 1fr 58px;gap:10px;align-items:center;margin-top:10px;font-size:14.5px}
+.hbar .t{height:14px;background:#f1ece2;border-radius:99px;overflow:hidden}
+.hbar .t span{display:block;height:100%;border-radius:99px}
+.hbar .lab{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hbar .val{text-align:right;font-weight:700}
+.remed li{margin:8px 0}
+.remed li b{color:var(--red)}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+table.t th,table.t td{padding:8px 9px;border-bottom:1px solid var(--line2);text-align:left;vertical-align:top}
+table.t th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink2);position:sticky;top:0;background:#fff}
+table.t td.n{text-align:center;font-weight:700}
+.tblwrap{overflow:auto;max-height:520px}
+.lvdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:middle}
+
+/* ---------- fiches ---------- */
+.slips{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.slip{background:#fff;border:1.5px solid var(--ink);border-radius:12px;padding:14px 16px;font-size:13.5px;break-inside:avoid;page-break-inside:avoid;position:relative}
+.slip-h{display:flex;justify-content:space-between;gap:10px;border-bottom:1.5px solid var(--ink);padding-bottom:8px;margin-bottom:8px}
+.slip-h .nm{font-family:'Bricolage Grotesque';font-weight:800;font-size:18px}
+.slip-h .ttl{font-size:12px;color:var(--ink2)}
+.slip .note{font-family:'Caveat';font-size:40px;color:var(--red);line-height:.85;text-align:right;white-space:nowrap}
+.slip .note small{font-size:22px}
+.slip table{width:100%;border-collapse:collapse}
+.slip td{padding:3px 4px;border-bottom:1px dotted #ccc}
+.slip td.p{text-align:right;font-weight:700;white-space:nowrap}
+.slip .lvbox{display:inline-flex;gap:3px}
+.slip .lvbox i{width:13px;height:13px;border:1.3px solid var(--ink);border-radius:3px;display:inline-block}
+.slip .lvbox i.on{background:var(--ink)}
+.slip .blk{margin-top:8px}
+.slip .blk b{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em}
+.slip .cm{font-family:'Caveat';font-size:21px;line-height:1.1;color:#2a3a63}
+
+/* ---------- settings ---------- */
+.ed-row{display:grid;grid-template-columns:80px 1fr 2fr 36px;gap:8px;margin-top:8px}
+.bk-row{display:grid;grid-template-columns:150px 1fr 36px;gap:8px;margin-top:8px}
+
+/* ---------- modal + toast ---------- */
+.ovl{position:fixed;inset:0;background:rgba(29,43,79,.42);display:grid;place-items:center;z-index:50;padding:20px;animation:fade .15s}
+.modal{background:#fff;border-radius:18px;max-width:520px;width:100%;padding:24px;box-shadow:0 30px 80px -20px rgba(0,0,0,.4)}
+.modal h3{font-size:22px;margin-bottom:8px}
+.modal .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:20px;flex-wrap:wrap}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:12px;font-weight:700;z-index:60;box-shadow:0 12px 30px -10px rgba(0,0,0,.4);animation:up .2s}
+@keyframes fade{from{opacity:0}}
+@keyframes up{from{opacity:0;transform:translate(-50%,10px)}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:scale(1)}}
+.pop{animation:pop .3s}
+
+/* ---------- responsive ---------- */
+@media (max-width:1180px){
+  .desk{grid-template-columns:220px minmax(0,1fr)}
+  .side{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .side .card+.card{margin-top:0}
+  .kpis{grid-template-columns:repeat(3,1fr)}
+}
+@media (max-width:860px){
+  .top{position:static}.tabs{gap:2px}.tab{padding:7px 11px;font-size:14px}
+  .hero,.setup,.bil,.grid2,.grid3{grid-template-columns:1fr}
+  .desk{grid-template-columns:1fr}
+  .roster{position:static;max-height:260px;order:3}.paper{order:1}.side{order:2}
+  .side{grid-template-columns:1fr}
+  .stick{position:static}
+  .chips{grid-template-columns:1fr 1fr}
+  .kpis{grid-template-columns:1fr 1fr}
+  .slips{grid-template-columns:1fr}
+  .lv-ed{grid-template-columns:1fr 70px}
+  .lv-ed .inp:last-child{grid-column:1/-1}
+  .hbar{grid-template-columns:110px 1fr 50px}
+  .tabs{margin-left:0}
+  .hero h1{font-size:34px}
+}
+
+/* ---------- print ---------- */
+@media print{
+  @page{size:A4;margin:10mm}
+  body{background:#fff}
+  .top,.noprint,.toast,.ovl{display:none!important}
+  main{padding:0;max-width:none}
+  .card{box-shadow:none}
+  .slips{gap:6mm}
+  .slips.pp2{grid-template-columns:1fr}
+  .slips.pp2 .slip{min-height:132mm}
+  .slips.pp4{grid-template-columns:1fr 1fr}
+  .slips.pp4 .slip{min-height:132mm;font-size:12px}
+  .slip{border-radius:6px}
+  .bil{grid-template-columns:1fr 1fr}
+  .kpis{grid-template-columns:repeat(5,1fr)}
+  .tblwrap{max-height:none;overflow:visible}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="logo" data-act="nav" data-v="home">
+      <div>
+        <div class="logo-mark">MARK<b>it!</b>
+          <svg viewBox="0 0 120 14" aria-hidden="true"><path d="M3 9 C 30 3, 60 3, 117 8" stroke="#e2463f" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+        </div>
+        <small>Corriger · Évaluer · Faire progresser</small>
+      </div>
+    </div>
+    <span class="evalchip" id="evalchip" hidden></span>
+    <nav class="tabs" id="tabs"></nav>
+  </div>
+</header>
+<main id="view"></main>
+<div id="annoprint"></div>
+
+<script type="application/json" id="data-codes">
+[
+ {"k":"T","label":"Temps / conjugaison","hint":"Repère l'indice de temps (yesterday, now, every day…) et vérifie la forme du verbe."},
+ {"k":"BV","label":"Base verbale","hint":"Après un modal (can, must, will…) ou to : le verbe reste à la base verbale, sans -s ni -ing."},
+ {"k":"S","label":"-s de la 3e personne","hint":"Au présent simple, he / she / it + verbe + S."},
+ {"k":"Aux","label":"Auxiliaire","hint":"Questions et négations : do / does / did, be ou have selon le temps."},
+ {"k":"WO","label":"Ordre des mots","hint":"Sujet + verbe + complément. L'adjectif se place avant le nom."},
+ {"k":"Art","label":"Article","hint":"a / an / the / Ø : pas d'article devant un nom pris au sens général (I like cats)."},
+ {"k":"Prep","label":"Préposition","hint":"Vérifie in / on / at, to / for… dans ta fiche de prépositions."},
+ {"k":"Pl","label":"Pluriel","hint":"Pluriel des noms (-s, -es, irréguliers) ; l'adjectif reste invariable."},
+ {"k":"Pr","label":"Pronom","hint":"he / she / it / they, him / her / them, possessifs his / her / their."},
+ {"k":"Ø","label":"Mot manquant","hint":"Relis phrase par phrase : chaque phrase a-t-elle un sujet et un verbe ?"},
+ {"k":"Sp","label":"Orthographe","hint":"Vérifie l'orthographe dans ton cahier ou le dictionnaire."},
+ {"k":"Voc","label":"Vocabulaire","hint":"Mot inadapté ou inventé : cherche le mot exact, évite les calques du français."},
+ {"k":"Gal","label":"Gallicisme","hint":"Tu as traduit mot à mot depuis le français : reformule avec une structure anglaise."},
+ {"k":"Maj","label":"Majuscule / ponctuation","hint":"I, jours, mois, nationalités et langues prennent une majuscule."},
+ {"k":"?","label":"Pas compris","hint":"Phrase incompréhensible : simplifie et découpe en phrases courtes."}
+]
+</script>
+<script type="application/json" id="data-bank">
+[
+ {"cat":"Bilan","t":"Très bon travail, continue comme ça !"},
+ {"cat":"Bilan","t":"Bon travail sérieux."},
+ {"cat":"Bilan","t":"Travail encourageant, tu progresses."},
+ {"cat":"Bilan","t":"Des bases à consolider, mais tu peux y arriver."},
+ {"cat":"Points forts","t":"La consigne est bien respectée."},
+ {"cat":"Points forts","t":"Ton vocabulaire est riche et varié."},
+ {"cat":"Points forts","t":"Tu réutilises bien les structures vues en classe."},
+ {"cat":"Points forts","t":"Ton texte est bien organisé."},
+ {"cat":"Points forts","t":"Tes idées sont originales et personnelles."},
+ {"cat":"À travailler","t":"Relis-toi en t'aidant des codes pour corriger tes erreurs."},
+ {"cat":"À travailler","t":"Réutilise davantage les structures vues en classe."},
+ {"cat":"À travailler","t":"Développe tes idées : ajoute des détails et des exemples."},
+ {"cat":"À travailler","t":"Enrichis ton vocabulaire (évite good, bad, nice…)."},
+ {"cat":"À travailler","t":"Utilise des mots de liaison (and, but, because, then…)."},
+ {"cat":"À travailler","t":"Respecte la longueur attendue."}
+]
+</script>
+<script type="application/json" id="data-presets">
+[
+ {"id":"ee","name":"Expression écrite","crit":[
+  {"name":"Réalisation de la tâche","max":5,"d":["Consigne non respectée ou hors sujet","Consigne partiellement respectée","Consigne respectée, longueur attendue","Consigne respectée, idées développées et personnelles"]},
+  {"name":"Cohérence et organisation","max":3,"d":["Phrases juxtaposées sans lien","Quelques connecteurs simples (and, but)","Texte organisé, connecteurs variés","Texte fluide et bien structuré"]},
+  {"name":"Richesse du lexique","max":4,"d":["Lexique très limité, mots en français","Lexique simple et répétitif","Lexique adapté au sujet","Lexique riche et précis"]},
+  {"name":"Structures attendues","max":4,"d":["Structures absentes","Structures tentées avec erreurs","Structures globalement maîtrisées","Structures maîtrisées et variées"]},
+  {"name":"Correction de la langue","max":4,"d":["Erreurs qui gênent la compréhension","Nombreuses erreurs, message compréhensible","Quelques erreurs qui ne gênent pas","Langue très correcte"]}
+ ]},
+ {"id":"eoc","name":"Oral en continu","crit":[
+  {"name":"Réalisation de la tâche","max":5,"d":["Production très courte ou hors sujet","Tâche partiellement réalisée","Tâche réalisée","Tâche réalisée avec développement personnel"]},
+  {"name":"Intelligibilité / prononciation","max":4,"d":["Difficile à comprendre","Compréhensible avec effort","Clair malgré quelques erreurs","Clair, accentuation et intonation soignées"]},
+  {"name":"Aisance","max":3,"d":["Lit ses notes, nombreuses pauses","Débit hésitant","Débit assez régulier","S'exprime avec aisance"]},
+  {"name":"Lexique","max":4,"d":["Lexique très limité","Lexique simple et répétitif","Lexique adapté","Lexique riche et précis"]},
+  {"name":"Correction et structures","max":4,"d":["Erreurs qui gênent la compréhension","Nombreuses erreurs","Quelques erreurs","Structures attendues maîtrisées"]}
+ ]},
+ {"id":"eoi","name":"Oral en interaction","crit":[
+  {"name":"Interaction (réagir, relancer)","max":6,"d":["Ne réagit pas à son partenaire","Réagit de façon minimale","Réagit et relance","Interaction naturelle et spontanée"]},
+  {"name":"Réalisation de la tâche","max":4,"d":["Tâche non réalisée","Tâche partiellement réalisée","Tâche réalisée","Tâche réalisée avec richesse"]},
+  {"name":"Intelligibilité","max":3,"d":["Difficile à comprendre","Compréhensible avec effort","Clair","Très clair"]},
+  {"name":"Lexique","max":3,"d":["Très limité","Simple","Adapté","Riche"]},
+  {"name":"Correction","max":4,"d":["Erreurs qui gênent","Nombreuses erreurs","Quelques erreurs","Très correct"]}
+ ]},
+ {"id":"cpr","name":"Compréhension (écrit ou oral)","crit":[
+  {"name":"Repérage d'informations","max":6,"d":["Aucune information repérée","Quelques informations isolées","Informations essentielles repérées","Informations essentielles et détails"]},
+  {"name":"Compréhension du sens général","max":6,"d":["Contresens","Sens général partiellement compris","Sens général compris","Sens général et implicite compris"]},
+  {"name":"Inférence / mots inconnus","max":4,"d":["Aucune stratégie","Quelques hypothèses","Hypothèses pertinentes","Inférences justifiées"]},
+  {"name":"Restitution","max":4,"d":["Restitution absente","Restitution confuse","Restitution claire","Restitution claire et précise"]}
+ ]}
+]
+</script>
+
+<script>
+(function(){
+'use strict';
+var KEY='markitV5';
+var LV_COLORS=[['var(--l0)','var(--l0b)'],['var(--l1)','var(--l1b)'],['var(--l2)','var(--l2b)'],['var(--l3)','var(--l3b)']];
+var LV_LABELS=['Non atteint','Fragile','Satisfaisant','Très bien'];
+var LV_RATIO=[0,0.4,0.7,1];
+var DEF_CODES=JSON.parse(document.getElementById('data-codes').textContent);
+var DEF_BANK=JSON.parse(document.getElementById('data-bank').textContent);
+var PRESETS=JSON.parse(document.getElementById('data-presets').textContent);
+
+/* ================= utils ================= */
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function clone(x){return JSON.parse(JSON.stringify(x))}
+function r2(x){return Math.round(x*2)/2}
+function num(x){var n=Math.round(x*100)/100;return String(n).replace('.',',')}
+function parseNum(v){v=String(v).replace(',','.').trim();if(v==='')return null;var n=parseFloat(v);return isFinite(n)?n:null}
+function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function frDate(s){if(!s)return '';var p=s.split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:s}
+function makeLevels(max,descs){var out=[];for(var i=0;i<4;i++)out.push({label:LV_LABELS[i],pts:r2(max*LV_RATIO[i]),desc:descs&&descs[i]?descs[i]:''});return out}
+function fromPreset(p){var c=[];for(var i=0;i<p.crit.length;i++){var x=p.crit[i];c.push({id:uid(),name:x.name,max:x.max,levels:makeLevels(x.max,x.d)})}return c}
+function findPreset(id){for(var i=0;i<PRESETS.length;i++)if(PRESETS[i].id===id)return PRESETS[i];return PRESETS[0]}
+
+/* ================= state ================= */
+var S=load();
+var UI={view:'home',cur:0,crit:0,pane:'copy',tool:'stamp',activeCode:null,zoom:100,q:'',pp:2,onlyDone:true,withCodes:true,withComment:true,descHover:null};
+
+function defaults(){return {v:5,evals:[],currentId:null,codes:clone(DEF_CODES),bank:clone(DEF_BANK),library:[]}}
+function load(){
+  var s=null;
+  try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  if(s&&s.v===5){
+    if(!s.codes)s.codes=clone(DEF_CODES);
+    if(!s.bank)s.bank=clone(DEF_BANK);
+    if(!s.library)s.library=[];
+    return s;
+  }
+  s=defaults();
+  try{var old=JSON.parse(localStorage.getItem('markitV4'));if(old&&old.r)migrate(old,s)}catch(e){}
+  return s;
+}
+function migrate(old,s){
+  var ev=newEval(old.title||'Évaluation importée (V4)');
+  ev.level=old.level||'5e';ev.task=old.task||'';
+  ev.crit=[];for(var i=0;i<old.r.length;i++)ev.crit.push({id:uid(),name:old.r[i].n,max:old.r[i].m,levels:makeLevels(old.r[i].m)});
+  var recs=old.records||[];
+  for(var j=0;j<recs.length;j++){
+    var r=recs[j],st={id:uid(),name:r.student||('Copie '+(j+1))};ev.students.push(st);
+    var g=blankGrade();g.comment=r.comment||'';g.done=true;
+    for(var k=0;k<ev.crit.length&&r.criteria&&k<r.criteria.length;k++)if(r.criteria[k].score!=null)g.pts[ev.crit[k].id]=r.criteria[k].score;
+    ev.grades[st.id]=g;
+  }
+  s.evals.push(ev);s.currentId=ev.id;
+}
+var saveT=null;
+function save(){
+  clearTimeout(saveT);
+  saveT=setTimeout(function(){
+    try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('⚠️ Stockage plein : exporte une sauvegarde.')}
+  },150);
+}
+function newEval(title){return {id:uid(),title:title||'Nouvelle évaluation',cls:'',level:'5e',date:today(),task:'',crit:fromPreset(PRESETS[0]),students:[],grades:{},created:Date.now()}}
+function blankGrade(){return {lv:{},pts:{},codes:{},comment:'',absent:false,done:false,photos:[],ann:{}}}
+function ev(){for(var i=0;i<S.evals.length;i++)if(S.evals[i].id===S.currentId)return S.evals[i];return null}
+function grade(e,st){if(!e.grades[st.id])e.grades[st.id]=blankGrade();var g=e.grades[st.id];if(!g.photos)g.photos=[];if(!g.ann)g.ann={};return g}
+function maxOf(e){var t=0;for(var i=0;i<e.crit.length;i++)t+=+e.crit[i].max||0;return t}
+function ptsOf(c,g){
+  if(g.pts[c.id]!=null)return g.pts[c.id];
+  var l=g.lv[c.id];if(l!=null&&c.levels[l])return c.levels[l].pts;
+  return null;
+}
+function scoreOf(e,g){var t=0,n=0;for(var i=0;i<e.crit.length;i++){var p=ptsOf(e.crit[i],g);if(p!=null){t+=p;n++}}return {total:t,filled:n,complete:n===e.crit.length&&n>0}}
+function on20(e,v){var m=maxOf(e);return m?v*20/m:0}
+function status(e,st){var g=e.grades[st.id];if(!g)return '';if(g.absent)return 'abs';var s=scoreOf(e,g);if(g.done&&s.complete)return 'done';if(s.filled||g.comment||countCodes(g))return 'part';return ''}
+function countCodes(g){var n=0;for(var k in g.codes)if(g.codes.hasOwnProperty(k))n+=g.codes[k];return n}
+function codeByKey(k){for(var i=0;i<S.codes.length;i++)if(S.codes[i].k===k)return S.codes[i];return {k:k,label:k,hint:''}}
+function levelIdxFromPts(c,p){var best=0,d=1e9;for(var i=0;i<c.levels.length;i++){var x=Math.abs(c.levels[i].pts-p);if(x<d){d=x;best=i}}return best}
+function stats(e){
+  var arr=[],abs=0,done=0;
+  for(var i=0;i<e.students.length;i++){
+    var st=e.students[i],g=e.grades[st.id];
+    if(g&&g.absent){abs++;continue}
+    if(!g)continue;
+    var s=scoreOf(e,g);
+    if(s.complete){arr.push({st:st,g:g,v:s.total});if(g.done)done++}
+  }
+  var vals=arr.map(function(x){return x.v}).sort(function(a,b){return a-b});
+  var sum=0;for(var j=0;j<vals.length;j++)sum+=vals[j];
+  var med=vals.length?(vals.length%2?vals[(vals.length-1)/2]:(vals[vals.length/2-1]+vals[vals.length/2])/2):null;
+  return {list:arr,n:vals.length,abs:abs,done:done,avg:vals.length?sum/vals.length:null,med:med,min:vals.length?vals[0]:null,max:vals.length?vals[vals.length-1]:null};
+}
+
+/* ================= modal / toast ================= */
+function modal(title,body,buttons){
+  var o=document.createElement('div');o.className='ovl';
+  var h='<div class="modal" role="dialog" aria-modal="true"><h3>'+esc(title)+'</h3><div>'+body+'</div><div class="acts">';
+  for(var i=0;i<buttons.length;i++)h+='<button class="btn '+(buttons[i].cls||'')+'" data-mi="'+i+'">'+esc(buttons[i].label)+'</button>';
+  o.innerHTML=h+'</div></div>';
+  document.body.appendChild(o);
+  function close(){if(o.parentNode)o.parentNode.removeChild(o);document.removeEventListener('keydown',kd,true)}
+  function kd(ev){if(ev.key==='Escape'){ev.stopPropagation();close()}}
+  document.addEventListener('keydown',kd,true);
+  o.addEventListener('click',function(ev){
+    if(ev.target===o){close();return}
+    var b=ev.target.closest('[data-mi]');if(!b)return;
+    var bt=buttons[+b.getAttribute('data-mi')];
+    var keep=bt.fn?bt.fn(o):false;
+    if(keep!==true)close();
+  });
+  var f=o.querySelector('input,textarea');if(f)setTimeout(function(){f.focus();if(f.select)f.select()},30);
+  return o;
+}
+function confirmBox(title,text,okLabel,fn,danger){modal(title,'<p class="muted">'+esc(text)+'</p>',[{label:'Annuler',cls:'ghost'},{label:okLabel,cls:danger?'red':'',fn:fn}])}
+var toastT=null;
+function toast(msg){var t=$('toast');if(t)t.parentNode.removeChild(t);t=document.createElement('div');t.id='toast';t.className='toast';t.textContent=msg;document.body.appendChild(t);clearTimeout(toastT);toastT=setTimeout(function(){if(t.parentNode)t.parentNode.removeChild(t)},2400)}
+function download(text,name,type){var a=document.createElement('a');var url=URL.createObjectURL(new Blob([text],{type:type}));a.href=url;a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(url);a.parentNode.removeChild(a)},500)}
+function slug(s){return String(s||'evaluation').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'evaluation'}
+
+/* ================= nav ================= */
+var TABS=[['home','Évaluations'],['setup','Préparer'],['correct','Corriger'],['bilan','Bilan de classe'],['fiches','Fiches élèves'],['settings','Réglages']];
+function renderTabs(){
+  var e=ev(),h='';
+  for(var i=0;i<TABS.length;i++){
+    var id=TABS[i][0],dis=(!e&&id!=='home'&&id!=='settings');
+    var extra='';
+    if(id==='correct'&&e&&e.students.length){var st=stats(e);extra=' <span class="n">'+st.done+'/'+(e.students.length-st.abs)+'</span>'}
+    h+='<button class="tab'+(UI.view===id?' on':'')+'" data-act="nav" data-v="'+id+'"'+(dis?' disabled':'')+'>'+TABS[i][1]+extra+'</button>';
+  }
+  $('tabs').innerHTML=h;
+  var chip=$('evalchip');
+  if(e&&UI.view!=='home'){chip.hidden=false;chip.textContent='📝 '+e.title+(e.cls?' · '+e.cls:'')}else chip.hidden=true;
+}
+function go(v){UI.view=v;UI.keepScroll=false;render();window.scrollTo(0,0)}
+function render(){
+  renderTabs();
+  var e=ev(),h;
+  if(!e&&UI.view!=='home'&&UI.view!=='settings')UI.view='home';
+  switch(UI.view){
+    case 'setup':h=vSetup(e);break;
+    case 'correct':h=vCorrect(e);break;
+    case 'bilan':h=vBilan(e);break;
+    case 'fiches':h=vFiches(e);break;
+    case 'settings':h=vSettings();break;
+    default:h=vHome();
+  }
+  var cs=document.querySelector('.copyscroll'),keepS=cs?[cs.scrollTop,cs.scrollLeft]:null;
+  $('view').innerHTML=h;
+  if(UI.view==='correct'){mountCopy();cs=document.querySelector('.copyscroll');if(cs&&keepS&&UI.keepScroll){cs.scrollTop=keepS[0];cs.scrollLeft=keepS[1]}}
+  UI.keepScroll=true;
+  if(UI.view==='correct'){var a=document.querySelector('.crit.active');if(a&&a.scrollIntoViewIfNeeded)a.scrollIntoViewIfNeeded(false)}
+}
+
+/* ================= HOME ================= */
+function vHome(){
+  var h='<div class="hero"><div><h1>Photographie, corrige, rends : <span class="hl">deux fois plus vite</span>.</h1>'+
+    '<p>La copie en photo, tes codes d\'erreur posés dessus, un barème à niveaux cliquables, une appréciation en deux clics — puis un bilan de classe et des fiches à agrafer sur les copies.</p>'+
+    '<div class="row" style="margin-top:18px"><button class="btn red big" data-act="newEval">+ Nouvelle évaluation</button>'+
+    (S.evals.length?'':'<button class="btn ghost big" data-act="demo">Voir un exemple</button>')+'</div></div>'+
+    '<div class="steps">'+
+    '<div class="step"><i>1</i><div><b>Préparer</b><span class="muted small">Barème à 4 niveaux (modèles fournis) + liste d\'élèves collée depuis Pronote.</span></div></div>'+
+    '<div class="step"><i>2</i><div><b>Corriger</b><span class="muted small">Photographie la copie et pose tes codes d\'erreur directement dessus, au doigt ou à la souris. Niveaux 1-2-3-4, appréciation, Entrée → copie suivante.</span></div></div>'+
+    '<div class="step"><i>3</i><div><b>Exploiter</b><span class="muted small">Bilan de classe, erreurs les plus fréquentes, remédiation, notes à coller dans Pronote, fiches imprimables.</span></div></div>'+
+    '</div></div>';
+  if(!S.evals.length){
+    h+='<div class="card empty"><div class="hand">Aucune évaluation pour l\'instant</div><p class="muted">Crée ta première évaluation ou charge l\'exemple pour voir l\'appli en action.</p></div>';
+    return h;
+  }
+  h+='<div class="row" style="margin-bottom:14px"><h3>Mes évaluations</h3><span class="spacer"></span><button class="btn ghost sm" data-act="demo">+ Exemple</button></div><div class="evals">';
+  var list=S.evals.slice().sort(function(a,b){return (b.created||0)-(a.created||0)});
+  for(var i=0;i<list.length;i++){
+    var e=list[i],st=stats(e),tot=e.students.length-st.abs,pct=tot?Math.round(st.done*100/tot):0;
+    h+='<div class="card ev'+(e.id===S.currentId?' cur':'')+'" data-act="open" data-id="'+e.id+'">'+
+      '<button class="iconbtn del" data-act="delEval" data-id="'+e.id+'" title="Supprimer">🗑</button>'+
+      '<h3>'+esc(e.title)+'</h3>'+
+      '<div class="tags">'+(e.cls?'<span class="tag">'+esc(e.cls)+'</span>':'')+'<span class="tag">'+esc(e.level)+'</span>'+(e.date?'<span class="tag">'+frDate(e.date)+'</span>':'')+'<span class="tag">/'+num(maxOf(e))+'</span></div>'+
+      '<div><div class="row small muted" style="justify-content:space-between"><span>'+st.done+' / '+tot+' copies corrigées</span><span>'+(st.avg!=null?'Moy. <b style="color:var(--ink)">'+num(Math.round(on20(e,st.avg)*10)/10)+'/20</b>':'')+'</span></div><div class="bar" style="margin-top:6px"><span style="width:'+pct+'%"></span></div></div>'+
+      '<div class="acts"><button class="btn sm" data-act="openTo" data-id="'+e.id+'" data-v="correct">Corriger</button><button class="btn soft sm" data-act="openTo" data-id="'+e.id+'" data-v="bilan">Bilan</button><button class="btn soft sm" data-act="dupEval" data-id="'+e.id+'">Dupliquer pour une autre classe</button></div>'+
+      '</div>';
+  }
+  return h+'</div>';
+}
+
+/* ================= SETUP ================= */
+function vSetup(e){
+  var levels=['6e','5e','4e','3e','2de','1re','Tle','Université'],lvOpt='';
+  for(var i=0;i<levels.length;i++)lvOpt+='<option'+(e.level===levels[i]?' selected':'')+'>'+levels[i]+'</option>';
+  var names=e.students.map(function(s){return s.name}).join('\n');
+  var h='<div class="row" style="margin-bottom:18px"><h2>Préparer l\'évaluation</h2><span class="spacer"></span><button class="btn red" data-act="nav" data-v="correct"'+(e.students.length&&e.crit.length?'':' disabled style="opacity:.4"')+'>Commencer la correction →</button></div>';
+  h+='<div class="setup"><div class="stack">';
+  // infos
+  h+='<div class="card"><div class="sec-h"><span class="num">1</span><h3>L\'évaluation</h3></div>'+
+    '<div class="grid3"><div><label class="f">Titre</label><input class="inp" data-bind="e.title" value="'+esc(e.title)+'"></div>'+
+    '<div><label class="f">Classe</label><input class="inp" data-bind="e.cls" value="'+esc(e.cls)+'" placeholder="5e B"></div>'+
+    '<div><label class="f">Niveau</label><select class="inp" data-bind="e.level">'+lvOpt+'</select></div></div>'+
+    '<div class="grid2" style="margin-top:14px"><div><label class="f">Consigne (rappelée sur les fiches)</label><textarea class="inp" data-bind="e.task" placeholder="Write a short poem about the USA using can + BV and like + V-ing.">'+esc(e.task)+'</textarea></div>'+
+    '<div><label class="f">Date</label><input class="inp" type="date" data-bind="e.date" value="'+esc(e.date)+'"></div></div></div>';
+  // rubric
+  h+='<div class="card"><div class="sec-h"><span class="num">3</span><h3>Le barème</h3><span class="spacer"></span><div class="totalbox"><span class="muted small">Total</span><span class="hand" id="totmax">'+num(maxOf(e))+'</span><span class="muted">pts</span></div></div>'+
+    '<div class="row small muted" style="margin-bottom:12px">Partir d\'un modèle :&nbsp;<div class="presets">';
+  for(var p=0;p<PRESETS.length;p++)h+='<button class="btn soft sm" data-act="preset" data-id="'+PRESETS[p].id+'">'+esc(PRESETS[p].name)+'</button>';
+  if(S.library.length){h+='<select class="inp" data-act-change="loadLib" style="width:auto;padding:6px 10px"><option value="">Mes barèmes…</option>';for(var L=0;L<S.library.length;L++)h+='<option value="'+L+'">'+esc(S.library[L].name)+'</option>';h+='</select>'}
+  h+='</div></div>';
+  for(var c=0;c<e.crit.length;c++){
+    var cr=e.crit[c];
+    h+='<div class="crit-ed"><div class="crit-top"><div><label class="f">Critère '+(c+1)+'</label><input class="inp" data-bind="c.name" data-c="'+c+'" value="'+esc(cr.name)+'"></div>'+
+      '<div><label class="f">Sur</label><input class="inp" inputmode="decimal" data-bind="c.max" data-c="'+c+'" value="'+num(cr.max)+'"></div>'+
+      '<div class="row" style="gap:2px"><button class="iconbtn" data-act="critUp" data-c="'+c+'" title="Monter">↑</button><button class="iconbtn" data-act="critDown" data-c="'+c+'" title="Descendre">↓</button><button class="iconbtn" data-act="critDel" data-c="'+c+'" title="Supprimer">✕</button></div></div>';
+    for(var l=0;l<cr.levels.length;l++){
+      var lv=cr.levels[l];
+      h+='<div class="lv-ed" style="--c:'+LV_COLORS[l][0]+'"><div class="dot"><input class="inp" style="padding:6px 8px;font-size:14px" data-bind="l.label" data-c="'+c+'" data-l="'+l+'" value="'+esc(lv.label)+'"></div>'+
+        '<input class="inp" style="padding:6px 8px;font-size:14px;text-align:center" inputmode="decimal" data-bind="l.pts" data-c="'+c+'" data-l="'+l+'" value="'+num(lv.pts)+'" title="Points">'+
+        '<input class="inp" style="padding:6px 8px;font-size:14px" data-bind="l.desc" data-c="'+c+'" data-l="'+l+'" value="'+esc(lv.desc)+'" placeholder="Descripteur (visible pendant la correction et sur la fiche)"></div>';
+    }
+    h+='</div>';
+  }
+  h+='<div class="row" style="margin-top:14px"><button class="btn ghost sm" data-act="critAdd">+ Ajouter un critère</button><span class="spacer"></span><button class="btn soft sm" data-act="saveLib">💾 Garder ce barème dans « Mes barèmes »</button></div></div>';
+  h+='</div>';
+  // students
+  h+='<div class="stick"><div class="card"><div class="sec-h"><span class="num">2</span><h3>Les élèves</h3><span class="spacer"></span><span class="tag mint" id="stucount">'+e.students.length+'</span></div>'+
+    '<p class="small muted" style="margin-top:0">Un élève par ligne. Colle directement la colonne de noms de Pronote, ou des numéros (Copie 1, Copie 2…) si tu préfères.</p>'+
+    '<textarea class="inp" id="stuList" style="min-height:300px;font-size:14.5px" placeholder="DUPONT Léa&#10;MARTIN Sam&#10;…">'+esc(names)+'</textarea>'+
+    '<div class="row" style="margin-top:10px"><button class="btn sm" data-act="applyStudents">Mettre à jour la liste</button><button class="btn ghost sm" data-act="numbered">Copies numérotées…</button></div>'+
+    '<p class="small muted">Les corrections déjà faites sont conservées tant que le nom ne change pas.</p></div></div>';
+  return h+'</div>';
+}
+
+/* ================= CORRECT ================= */
+function filteredStudents(e){
+  var q=UI.q.toLowerCase(),out=[];
+  for(var i=0;i<e.students.length;i++)if(!q||e.students[i].name.toLowerCase().indexOf(q)>=0)out.push(i);
+  return out;
+}
+function vCorrect(e){
+  if(!e.students.length||!e.crit.length){
+    return '<div class="card empty"><div class="hand">Il manque '+(!e.crit.length?'un barème':'la liste des élèves')+'</div><p class="muted">Va dans « Préparer » pour compléter l\'évaluation.</p><button class="btn" data-act="nav" data-v="setup">Préparer</button></div>';
+  }
+  if(UI.cur>=e.students.length)UI.cur=0;
+  if(UI.crit>=e.crit.length)UI.crit=0;
+  var st=e.students[UI.cur],g=grade(e,st),sc=scoreOf(e,g),mx=maxOf(e),S2=stats(e);
+  // roster
+  var h='<div class="desk"><aside class="card roster noprint"><input class="inp" style="padding:8px 10px;font-size:14px" placeholder="🔎 Chercher un élève" data-bind="q" value="'+esc(UI.q)+'"><div class="list" id="roster">'+rosterHTML(e)+'</div>'+
+    '<div class="progress"><span>'+S2.done+' corrigée'+(S2.done>1?'s':'')+'</span><span>'+(e.students.length-S2.abs-S2.done)+' restante'+((e.students.length-S2.abs-S2.done)>1?'s':'')+'</span></div><div class="bar" style="margin-top:5px"><span style="width:'+((e.students.length-S2.abs)?Math.round(S2.done*100/(e.students.length-S2.abs)):0)+'%"></span></div></aside>';
+  // paper
+  h+='<section class="card paper"><div class="paper-h"><button class="iconbtn" data-act="prev" title="Copie précédente (←)">◀</button><div class="who"><div class="small muted">Copie '+(UI.cur+1)+' / '+e.students.length+(g.done?' · <b style="color:var(--mint)">✓ validée</b>':'')+'</div><h2>'+esc(st.name)+'</h2></div>'+
+    '<div class="scorebub"><span class="hand" id="scoreval">'+(sc.filled?num(sc.total):'–')+'</span><small>sur '+num(mx)+(mx!==20&&sc.complete?' · '+num(Math.round(on20(e,sc.total)*10)/10)+'/20':'')+'</small></div>'+
+    '<button class="iconbtn" data-act="next" title="Copie suivante (→)">▶</button></div>';
+  if(!g.absent)h+='<div class="seg noprint"><button class="'+(UI.pane==='copy'?'on':'')+'" data-act="pane" data-p="copy">📷 Copie'+(g.photos.length?' ('+g.photos.length+')':'')+'</button><button class="'+(UI.pane==='grid'?'on':'')+'" data-act="pane" data-p="grid">Barème détaillé</button></div>';
+  if(g.absent){
+    h+='<div class="absent-note"><div class="hand" style="font-size:30px;color:var(--ink2)">Absent·e / non rendu</div><p class="muted">Cette copie est exclue des statistiques.</p><button class="btn ghost" data-act="toggleAbs">Annuler : la copie est rendue</button></div>';
+  }else if(UI.pane==='copy'){
+    h+=copyPane(e,g);
+  }else{
+    h+='<div class="crits">';
+    for(var c=0;c<e.crit.length;c++){
+      var cr=e.crit[c],p=ptsOf(cr,g),lsel=g.lv[cr.id],custom=g.pts[cr.id]!=null;
+      h+='<div class="crit'+(c===UI.crit?' active':'')+'" data-act="focusCrit" data-c="'+c+'"><div class="crit-h"><b>'+esc(cr.name)+'</b>'+
+        '<span class="adj" title="Ajuster la note à la main (demi-points…)">'+(custom?'ajusté ':'')+'<input inputmode="decimal" data-bind="adj" data-c="'+c+'" value="'+(p!=null?num(p):'')+'" placeholder="–"></span>'+
+        '<span class="pts'+(p!=null?' has':'')+'">/ '+num(cr.max)+'</span></div><div class="chips">';
+      for(var l=0;l<cr.levels.length;l++){
+        var lv=cr.levels[l];
+        h+='<button class="chip'+(lsel===l&&!custom?' on':'')+'" style="--c:'+LV_COLORS[l][0]+';--cb:'+LV_COLORS[l][1]+'" data-act="level" data-c="'+c+'" data-l="'+l+'" title="'+esc(lv.desc)+'">'+(c===UI.crit?'<span class="k">'+(l+1)+'</span>':'')+esc(lv.label)+'<small>'+num(lv.pts)+' pt'+(lv.pts>1?'s':'')+'</small></button>';
+      }
+      var dsel=lsel!=null&&cr.levels[lsel]?cr.levels[lsel].desc:'';
+      h+='</div><div class="desc">'+(dsel?'→ '+esc(dsel):'')+'</div></div>';
+    }
+    h+='</div>';
+  }
+  h+='<div class="paper-f noprint"><button class="btn soft sm" data-act="toggleAbs">'+(g.absent?'Copie rendue':'Absent / non rendu')+'</button>'+
+    '<button class="btn ghost sm" data-act="resetGrade">Effacer cette copie</button><span class="spacer"></span>'+
+    '<button class="btn mint big" data-act="validate">'+(g.done?'✓ Validée — suivante':'Valider et suivante')+' ⏎</button></div>'+
+    '<div class="kbd" style="padding:0 20px 14px">Raccourcis : <kbd>1</kbd>–<kbd>4</kbd> niveau du critère actif (passe au suivant) · <kbd>↑</kbd><kbd>↓</kbd> changer de critère · <kbd>←</kbd><kbd>→</kbd> copie · <kbd>Entrée</kbd> valider</div></section>';
+  // side
+  h+='<div class="side" id="side">'+(g.absent?'':sideCodes(g)+sideComment(e,g))+'</div></div>';
+  return h;
+}
+function rosterHTML(e){
+  var idx=filteredStudents(e),h='';
+  for(var j=0;j<idx.length;j++){
+    var i=idx[j],st=e.students[i],g=e.grades[st.id],s=g?scoreOf(e,g):null,stc=status(e,st);
+    h+='<button class="stu'+(i===UI.cur?' on':'')+'" data-act="pick" data-i="'+i+'"><span class="st '+stc+'"></span><span class="nm">'+esc(st.name)+'</span><span class="sc">'+(stc==='abs'?'abs':(s&&s.filled?num(s.total):''))+'</span></button>';
+  }
+  return h||'<p class="small muted">Aucun élève trouvé.</p>';
+}
+function sideCodes(g){
+  var h='<div class="card"><div class="row" style="margin-bottom:10px"><h3>Erreurs repérées</h3><span class="spacer"></span><span class="tag red">'+countCodes(g)+'</span></div><div class="codes">';
+  for(var i=0;i<S.codes.length;i++){
+    var c=S.codes[i],n=g.codes[c.k]||0;
+    h+='<button class="code'+(n?' has':'')+(copyMode(g)&&UI.activeCode===c.k?' sel':'')+'" data-act="code" data-k="'+esc(c.k)+'" title="'+esc(c.label+' — '+c.hint)+'"><b>'+esc(c.k)+'</b><span>'+esc(c.label)+'</span>'+(n?'<span class="cnt">'+n+'</span><span class="minus" data-act="codeMinus" data-k="'+esc(c.k)+'">−</span>':'')+'</button>';
+  }
+  return h+'</div><p class="small muted" style="margin:10px 0 0">'+(copyMode(g)?'Choisis un code, puis touche la photo à l\'endroit de l\'erreur. Touche un code déjà posé pour l\'enlever.':'Un clic par erreur relevée. Avec une photo de la copie, tu poses les codes directement dessus.')+'</p></div>';
+}
+function sideComment(e,g){
+  var h='<div class="card"><div class="row" style="margin-bottom:8px"><h3>Appréciation</h3><span class="spacer"></span><button class="btn soft sm" data-act="suggest" title="Rédige une appréciation à partir des niveaux et des codes">✨ Proposer</button></div>'+
+    '<textarea class="inp" id="comment" data-bind="comment" style="min-height:110px" placeholder="Clique sur des phrases ci-dessous ou écris librement…">'+esc(g.comment)+'</textarea><div class="bank">';
+  var cats=[],i;
+  for(i=0;i<S.bank.length;i++)if(cats.indexOf(S.bank[i].cat)<0)cats.push(S.bank[i].cat);
+  for(var c=0;c<cats.length;c++){
+    h+='<div class="bank-cat">'+esc(cats[c])+'</div>';
+    for(i=0;i<S.bank.length;i++)if(S.bank[i].cat===cats[c])h+='<button class="bchip" data-act="bank" data-i="'+i+'">'+esc(S.bank[i].t)+'</button>';
+  }
+  return h+'</div></div>';
+}
+function suggestComment(e,g){
+  var sc=scoreOf(e,g),mx=maxOf(e),r=mx?sc.total/mx:0,parts=[];
+  parts.push(r>=0.8?'Très bon travail, continue comme ça !':r>=0.6?'Bon travail sérieux.':r>=0.45?'Travail encourageant, tu progresses.':'Des bases à consolider, mais tu peux y arriver.');
+  var best=null,worst=null,bv=-1,wv=2;
+  for(var i=0;i<e.crit.length;i++){var c=e.crit[i],p=ptsOf(c,g);if(p==null||!c.max)continue;var x=p/c.max;if(x>bv){bv=x;best=c}if(x<wv){wv=x;worst=c}}
+  if(best&&bv>=0.7)parts.push('Point fort : '+best.name.toLowerCase()+'.');
+  if(worst&&wv<0.7&&worst!==best)parts.push('À travailler : '+worst.name.toLowerCase()+'.');
+  var top=topCodes(g.codes,2);
+  if(top.length)parts.push('Attention aux erreurs de type '+top.map(function(k){return '« '+codeByKey(k).label.toLowerCase()+' »'}).join(' et ')+'.');
+  return parts.join(' ');
+}
+function topCodes(codes,n){var arr=[];for(var k in codes)if(codes.hasOwnProperty(k)&&codes[k]>0)arr.push(k);arr.sort(function(a,b){return codes[b]-codes[a]});return arr.slice(0,n)}
+function refreshScore(){
+  var e=ev(),st=e.students[UI.cur],g=grade(e,st),sc=scoreOf(e,g),el=$('scoreval');
+  if(el){el.textContent=sc.filled?num(sc.total):'–';el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}
+  var ro=$('roster');if(ro){var sTop=ro.scrollTop;ro.innerHTML=rosterHTML(e);ro.scrollTop=sTop}
+}
+function setLevel(c,l){
+  var e=ev(),cr=e.crit[c],g=grade(e,e.students[UI.cur]);
+  if(g.lv[cr.id]===l&&g.pts[cr.id]==null){delete g.lv[cr.id]}else{g.lv[cr.id]=l;delete g.pts[cr.id]}
+  g.done=false;
+  save();
+}
+function nextStudent(dir){
+  var e=ev(),n=e.students.length;if(!n)return;
+  UI.cur=(UI.cur+dir+n)%n;UI.crit=0;UI.keepScroll=false;render();
+}
+function nextTodo(){
+  var e=ev(),n=e.students.length;
+  for(var k=1;k<=n;k++){var i=(UI.cur+k)%n,stc=status(e,e.students[i]);if(stc!=='done'&&stc!=='abs'){UI.cur=i;UI.crit=0;UI.keepScroll=false;render();return true}}
+  return false;
+}
+
+/* ================= BILAN ================= */
+function vBilan(e){
+  var st=stats(e),mx=maxOf(e),is20=mx===20;
+  function f(v){return v==null?'–':num(Math.round(on20(e,v)*10)/10)}
+  var h='<div class="row noprint" style="margin-bottom:18px"><h2>Bilan de classe</h2><span class="spacer"></span><button class="btn ghost sm" data-act="copyNotes">📋 Copier les notes (Pronote)</button><button class="btn ghost sm" data-act="csv">⬇ Export tableur</button><button class="btn sm" data-act="print">🖨 Imprimer</button></div>';
+  h+='<div class="hand" style="font-size:26px;color:var(--red);margin-bottom:8px">'+esc(e.title)+(e.cls?' — '+esc(e.cls):'')+'</div>';
+  if(!st.n){return h+'<div class="card empty"><div class="hand">Pas encore de copie notée</div><p class="muted">Le bilan se remplit au fil de la correction.</p><button class="btn" data-act="nav" data-v="correct">Corriger</button></div>'}
+  var nb=e.students.length-st.abs;
+  h+='<div class="kpis"><div class="card kpi"><div class="l">Moyenne</div><div class="v">'+f(st.avg)+'<small style="font-size:16px">/20</small></div></div>'+
+    '<div class="card kpi"><div class="l">Médiane</div><div class="v">'+f(st.med)+'</div></div>'+
+    '<div class="card kpi"><div class="l">Min – Max</div><div class="v">'+f(st.min)+' – '+f(st.max)+'</div></div>'+
+    '<div class="card kpi"><div class="l">Notées</div><div class="v">'+st.n+'<small style="font-size:16px"> / '+nb+'</small></div></div>'+
+    '<div class="card kpi"><div class="l">Absents</div><div class="v">'+st.abs+'</div></div></div>';
+  if(!is20)h+='<p class="small muted">Barème sur '+num(mx)+' : les statistiques sont ramenées sur 20.</p>';
+  // histogram /20
+  var B=[[0,5],[5,8],[8,10],[10,12],[12,14],[14,16],[16,20.01]],cnt=[0,0,0,0,0,0,0],mxc=1;
+  for(var i=0;i<st.list.length;i++){var v=on20(e,st.list[i].v);for(var b=0;b<B.length;b++)if(v>=B[b][0]&&v<B[b][1]){cnt[b]++;break}}
+  for(i=0;i<cnt.length;i++)if(cnt[i]>mxc)mxc=cnt[i];
+  h+='<div class="bil" style="margin-top:18px"><div class="card"><h3>Répartition des notes /20</h3><div class="histo">';
+  for(b=0;b<B.length;b++)h+='<div class="col"><span class="c">'+(cnt[b]||'')+'</span><div class="b" style="height:'+Math.round(cnt[b]*120/mxc)+'px"></div><span class="x">'+B[b][0]+'–'+Math.floor(B[b][1])+'</span></div>';
+  h+='</div></div>';
+  // criteria
+  var crs=[];
+  for(var c=0;c<e.crit.length;c++){var cr=e.crit[c],sum=0,n=0;for(i=0;i<st.list.length;i++){var p=ptsOf(cr,st.list[i].g);if(p!=null){sum+=p;n++}}crs.push({c:cr,pct:n&&cr.max?sum/n/cr.max:0})}
+  h+='<div class="card"><h3>Réussite par critère</h3>';
+  var weakest=null;
+  for(c=0;c<crs.length;c++){var x=crs[c],pc=Math.round(x.pct*100),col=pc<40?'var(--l0)':pc<55?'var(--l1)':pc<75?'var(--l2)':'var(--l3)';if(!weakest||x.pct<weakest.pct)weakest=x;
+    h+='<div class="hbar"><span class="lab" title="'+esc(x.c.name)+'">'+esc(x.c.name)+'</span><div class="t"><span style="width:'+pc+'%;background:'+col+'"></span></div><span class="val">'+pc+'%</span></div>';}
+  h+='</div>';
+  // codes
+  var agg={},who={};
+  for(i=0;i<e.students.length;i++){var g=e.grades[e.students[i].id];if(!g||g.absent)continue;for(var k in g.codes)if(g.codes.hasOwnProperty(k)&&g.codes[k]>0){agg[k]=(agg[k]||0)+g.codes[k];who[k]=(who[k]||0)+1}}
+  var keys=topCodes(agg,8);
+  h+='<div class="card"><h3>Erreurs les plus fréquentes</h3>';
+  if(!keys.length)h+='<p class="muted small">Aucun code d\'erreur relevé. Utilise les codes pendant la correction pour voir apparaître ici ce qui pose problème à la classe.</p>';
+  else{var mk=agg[keys[0]];for(i=0;i<keys.length;i++){var cd=codeByKey(keys[i]);h+='<div class="hbar"><span class="lab"><b style="color:var(--red)">'+esc(cd.k)+'</b> '+esc(cd.label)+'</span><div class="t"><span style="width:'+Math.round(agg[keys[i]]*100/mk)+'%;background:var(--red)"></span></div><span class="val">'+agg[keys[i]]+'</span></div>'}
+    h+='<p class="small muted">Nombre total d\'occurrences relevées sur l\'ensemble des copies.</p>'}
+  h+='</div>';
+  // remediation
+  h+='<div class="card"><h3>Pistes de remédiation</h3><ul class="remed">';
+  if(weakest)h+='<li>Critère le moins réussi : <b>'+esc(weakest.c.name)+'</b> ('+Math.round(weakest.pct*100)+'% des points). '+(weakest.c.levels[3]&&weakest.c.levels[3].desc?'Objectif à expliciter : « '+esc(weakest.c.levels[3].desc)+' ».':'')+'</li>';
+  for(i=0;i<Math.min(3,keys.length);i++){var cd2=codeByKey(keys[i]);h+='<li><b>'+esc(cd2.k)+' — '+esc(cd2.label)+'</b> : '+who[keys[i]]+' élève'+(who[keys[i]]>1?'s':'')+' concerné'+(who[keys[i]]>1?'s':'')+'. '+esc(cd2.hint)+'</li>'}
+  var low=st.list.filter(function(x){return on20(e,x.v)<8}).map(function(x){return x.st.name});
+  if(low.length)h+='<li>Élèves sous 8/20, à revoir en petit groupe : '+esc(low.join(', '))+'.</li>';
+  h+='</ul></div></div>';
+  // table
+  h+='<div class="card" style="margin-top:18px"><h3 style="margin-bottom:10px">Toutes les copies</h3><div class="tblwrap"><table class="t"><thead><tr><th>Élève</th>';
+  for(c=0;c<e.crit.length;c++)h+='<th style="text-align:center" title="'+esc(e.crit[c].name)+'">C'+(c+1)+' <span style="text-transform:none;font-weight:400">/'+num(e.crit[c].max)+'</span></th>';
+  h+='<th style="text-align:center">Note</th>'+(is20?'':'<th style="text-align:center">/20</th>')+'<th>Codes</th></tr></thead><tbody>';
+  for(i=0;i<e.students.length;i++){
+    var s=e.students[i],gg=e.grades[s.id];
+    h+='<tr><td><a href="#" data-act="pickGo" data-i="'+i+'">'+esc(s.name)+'</a></td>';
+    if(gg&&gg.absent){h+='<td colspan="'+(e.crit.length+(is20?2:3))+'" class="muted">absent / non rendu</td></tr>';continue}
+    for(c=0;c<e.crit.length;c++){var pp=gg?ptsOf(e.crit[c],gg):null,li=gg&&gg.lv[e.crit[c].id]!=null?gg.lv[e.crit[c].id]:(pp!=null?levelIdxFromPts(e.crit[c],pp):null);h+='<td class="n">'+(pp!=null?'<span class="lvdot" style="background:'+LV_COLORS[li][0]+'"></span>'+num(pp):'<span class="muted">·</span>')+'</td>'}
+    var ss=gg?scoreOf(e,gg):{filled:0};
+    h+='<td class="n">'+(ss.complete?num(ss.total):'<span class="muted">…</span>')+'</td>'+(is20?'':'<td class="n">'+(ss.complete?num(Math.round(on20(e,ss.total)*10)/10):'')+'</td>')+'<td class="small">'+(gg?topCodes(gg.codes,5).map(function(k){return esc(k)+'×'+gg.codes[k]}).join(' '):'')+'</td></tr>';
+  }
+  h+='</tbody></table></div></div>';
+  return h;
+}
+
+/* ================= FICHES ================= */
+function vFiches(e){
+  var h='<div class="noprint"><div class="row" style="margin-bottom:6px"><h2>Fiches élèves</h2><span class="spacer"></span><button class="btn ghost" data-act="printCopies">🖨 Copies annotées</button><button class="btn red" data-act="print">🖨 Imprimer les fiches</button></div>'+
+    '<p class="muted" style="margin-top:0">À découper et agrafer sur les copies : note, niveau par critère, erreurs à surveiller et appréciation.</p>'+
+    '<div class="card row" style="padding:14px 18px;margin-bottom:18px;gap:18px">'+
+    '<label class="row small" style="gap:6px"><input type="checkbox" data-bind="o.onlyDone"'+(UI.onlyDone?' checked':'')+'> Seulement les copies validées</label>'+
+    '<label class="row small" style="gap:6px"><input type="checkbox" data-bind="o.withCodes"'+(UI.withCodes?' checked':'')+'> Erreurs et conseils</label>'+
+    '<label class="row small" style="gap:6px"><input type="checkbox" data-bind="o.withComment"'+(UI.withComment?' checked':'')+'> Appréciation</label>'+
+    '<label class="row small" style="gap:6px">Par page A4 <select class="inp" data-bind="o.pp" style="width:auto;padding:5px 8px"><option value="2"'+(UI.pp===2?' selected':'')+'>2 (grandes)</option><option value="4"'+(UI.pp===4?' selected':'')+'>4 (compactes)</option></select></label>'+
+    '</div></div>';
+  var slips='',n=0;
+  for(var i=0;i<e.students.length;i++){
+    var st=e.students[i],g=e.grades[st.id];
+    if(!g||g.absent)continue;
+    var sc=scoreOf(e,g);
+    if(UI.onlyDone&&!(g.done&&sc.complete))continue;
+    if(!sc.filled)continue;
+    n++;
+    var s='<div class="slip"><div class="slip-h"><div><div class="nm">'+esc(st.name)+'</div><div class="ttl">'+esc(e.title)+(e.cls?' · '+esc(e.cls):'')+(e.date?' · '+frDate(e.date):'')+'</div></div><div class="note">'+(sc.complete?num(sc.total):'…')+'<small>/'+num(maxOf(e))+'</small></div></div>';
+    if(e.task)s+='<div class="small" style="font-style:italic;margin-bottom:6px;color:var(--ink2)">'+esc(e.task)+'</div>';
+    s+='<table>';
+    for(var c=0;c<e.crit.length;c++){
+      var cr=e.crit[c],p=ptsOf(cr,g),li=g.lv[cr.id]!=null?g.lv[cr.id]:(p!=null?levelIdxFromPts(cr,p):-1),boxes='';
+      for(var l=0;l<4;l++)boxes+='<i'+(l===li?' class="on"':'')+'></i>';
+      s+='<tr><td>'+esc(cr.name)+(li>=0&&cr.levels[li]?'<div style="font-size:11.5px;color:var(--ink2)">'+esc(cr.levels[li].desc||cr.levels[li].label)+'</div>':'')+'</td><td><span class="lvbox">'+boxes+'</span></td><td class="p">'+(p!=null?num(p):'–')+' / '+num(cr.max)+'</td></tr>';
+    }
+    s+='</table>';
+    if(UI.withCodes){var tc=topCodes(g.codes,3);if(tc.length){s+='<div class="blk"><b>Mes erreurs à surveiller</b>';for(var t=0;t<tc.length;t++){var cd=codeByKey(tc[t]);s+='<div style="margin-top:3px"><b style="color:var(--red);font-size:13px;text-transform:none;letter-spacing:0">'+esc(cd.k)+' ×'+g.codes[tc[t]]+'</b> '+esc(cd.label)+' — <span class="muted">'+esc(cd.hint)+'</span></div>'}s+='</div>'}}
+    if(UI.withComment&&g.comment)s+='<div class="blk"><b>Appréciation</b><div class="cm">'+esc(g.comment)+'</div></div>';
+    slips+=s+'</div>';
+  }
+  if(!n)return h+'<div class="card empty"><div class="hand">Aucune fiche à afficher</div><p class="muted">'+(UI.onlyDone?'Valide des copies dans « Corriger », ou décoche « Seulement les copies validées ».':'Commence la correction pour générer les fiches.')+'</p></div>';
+  return h+'<div class="slips pp'+UI.pp+'">'+slips+'</div>';
+}
+
+/* ================= SETTINGS ================= */
+function vSettings(){
+  var h='<h2 style="margin-bottom:18px">Réglages</h2><div class="bil">';
+  h+='<div class="card"><div class="row"><h3>Codes d\'erreur</h3><span class="spacer"></span><button class="btn ghost sm" data-act="codesReset">Valeurs par défaut</button></div><p class="small muted">Remplace-les par tes propres codes (ceux de Mind the Mistake, par exemple). Le conseil s\'affiche sur la fiche de l\'élève.</p>';
+  for(var i=0;i<S.codes.length;i++){var c=S.codes[i];h+='<div class="ed-row"><input class="inp" data-bind="code.k" data-i="'+i+'" value="'+esc(c.k)+'" style="font-weight:700;color:var(--red)"><input class="inp" data-bind="code.label" data-i="'+i+'" value="'+esc(c.label)+'"><input class="inp" data-bind="code.hint" data-i="'+i+'" value="'+esc(c.hint)+'" placeholder="Conseil pour l\'élève"><button class="iconbtn" data-act="codeDel" data-i="'+i+'">✕</button></div>'}
+  h+='<button class="btn ghost sm" style="margin-top:12px" data-act="codeAdd">+ Ajouter un code</button></div>';
+  h+='<div class="stack"><div class="card"><div class="row"><h3>Banque d\'appréciations</h3><span class="spacer"></span><button class="btn ghost sm" data-act="bankReset">Valeurs par défaut</button></div><p class="small muted">La catégorie sert à regrouper les phrases dans l\'écran de correction.</p>';
+  for(i=0;i<S.bank.length;i++){var b=S.bank[i];h+='<div class="bk-row"><input class="inp" data-bind="bank.cat" data-i="'+i+'" value="'+esc(b.cat)+'"><input class="inp" data-bind="bank.t" data-i="'+i+'" value="'+esc(b.t)+'"><button class="iconbtn" data-act="bankDel" data-i="'+i+'">✕</button></div>'}
+  h+='<button class="btn ghost sm" style="margin-top:12px" data-act="bankAdd">+ Ajouter une phrase</button></div>';
+  h+='<div class="card"><h3>Mes barèmes enregistrés</h3>';
+  if(!S.library.length)h+='<p class="small muted">Aucun. Dans « Préparer », clique sur « Garder ce barème ».</p>';
+  for(i=0;i<S.library.length;i++)h+='<div class="row" style="padding:8px 0;border-bottom:1px solid var(--line2)"><span class="grow">'+esc(S.library[i].name)+' <span class="muted small">· '+S.library[i].crit.length+' critères</span></span><button class="iconbtn" data-act="libDel" data-i="'+i+'">✕</button></div>';
+  h+='</div>';
+  h+='<div class="card"><h3>Sauvegarde</h3><p class="small muted">Tout est enregistré automatiquement dans ce navigateur, sur cet appareil uniquement (rien n\'est envoyé sur internet). Exporte une sauvegarde pour changer d\'appareil ou par sécurité. Les photos des copies restent sur l\'appareil et ne sont pas incluses dans la sauvegarde.</p>'+
+    '<div class="row"><button class="btn sm" data-act="backup">⬇ Exporter la sauvegarde</button><label class="btn ghost sm">⬆ Importer<input type="file" accept=".json,application/json" data-act-change="restore" hidden></label><span class="spacer"></span><button class="btn red sm" data-act="wipe">Tout effacer</button></div></div></div></div>';
+  return h;
+}
+
+/* ================= actions ================= */
+var ACT={
+  nav:function(d){go(d.v)},
+  newEval:function(){var e=newEval();S.evals.push(e);S.currentId=e.id;save();go('setup');toast('Évaluation créée avec le barème « Expression écrite »')},
+  demo:function(){var e=demoEval();S.evals.push(e);S.currentId=e.id;UI.cur=5;save();go('correct');toast('Exemple chargé : 4 copies déjà corrigées')},
+  open:function(d){S.currentId=d.id;UI.cur=0;UI.crit=0;save();go('setup')},
+  openTo:function(d){S.currentId=d.id;UI.cur=0;UI.crit=0;save();go(d.v)},
+  delEval:function(d){var e=null;for(var i=0;i<S.evals.length;i++)if(S.evals[i].id===d.id)e=S.evals[i];if(!e)return;
+    confirmBox('Supprimer « '+e.title+' » ?','Les notes et appréciations de cette évaluation seront définitivement effacées de cet appareil.','Supprimer',function(){S.evals=S.evals.filter(function(x){return x.id!==d.id});if(S.currentId===d.id)S.currentId=null;pDelEval(d.id);save();render()},true)},
+  dupEval:function(d){var src=null;for(var i=0;i<S.evals.length;i++)if(S.evals[i].id===d.id)src=S.evals[i];if(!src)return;
+    modal('Dupliquer pour une autre classe','<p class="muted">Le barème et la consigne sont repris. La liste d\'élèves et les notes repartent à zéro.</p><label class="f">Classe</label><input class="inp" id="dupCls" placeholder="5e C">',[{label:'Annuler',cls:'ghost'},{label:'Dupliquer',fn:function(o){var e=clone(src);e.id=uid();e.cls=o.querySelector('#dupCls').value.trim();e.students=[];e.grades={};e.created=Date.now();for(var k=0;k<e.crit.length;k++)e.crit[k].id=uid();S.evals.push(e);S.currentId=e.id;save();go('setup');toast('Colle maintenant la liste des élèves')}}])},
+  preset:function(d){var e=ev(),p=findPreset(d.id),apply=function(){e.crit=fromPreset(p);save();render();toast('Barème « '+p.name+' » appliqué')};
+    if(hasGrades(e))confirmBox('Remplacer le barème ?','Des copies sont déjà notées : leurs notes par critère seront perdues.','Remplacer',apply,true);else apply()},
+  critAdd:function(){var e=ev();e.crit.push({id:uid(),name:'Nouveau critère',max:2,levels:makeLevels(2)});save();render()},
+  critDel:function(d){var e=ev(),c=+d.c;confirmBox('Supprimer ce critère ?','« '+e.crit[c].name+' » et les points déjà attribués pour ce critère seront supprimés.','Supprimer',function(){e.crit.splice(c,1);save();render()},true)},
+  critUp:function(d){var e=ev(),c=+d.c;if(c>0){var t=e.crit[c];e.crit[c]=e.crit[c-1];e.crit[c-1]=t;save();render()}},
+  critDown:function(d){var e=ev(),c=+d.c;if(c<e.crit.length-1){var t=e.crit[c];e.crit[c]=e.crit[c+1];e.crit[c+1]=t;save();render()}},
+  saveLib:function(){var e=ev();modal('Garder ce barème','<label class="f">Nom</label><input class="inp" id="libName" value="'+esc(e.title)+'">',[{label:'Annuler',cls:'ghost'},{label:'Enregistrer',fn:function(o){var n=o.querySelector('#libName').value.trim()||e.title;S.library.push({name:n,crit:clone(e.crit).map(function(c){delete c.id;return c})});save();render();toast('Barème enregistré')}}])},
+  applyStudents:function(){applyStudents()},
+  numbered:function(){modal('Copies numérotées','<p class="muted">Pour corriger sans noms (copies anonymes).</p><label class="f">Nombre de copies</label><input class="inp" id="nbc" inputmode="numeric" value="28">',[{label:'Annuler',cls:'ghost'},{label:'Créer',fn:function(o){var n=Math.min(200,Math.max(1,parseInt(o.querySelector('#nbc').value,10)||0)),a=[];for(var i=1;i<=n;i++)a.push('Copie '+(i<10?'0':'')+i);$('stuList').value=a.join('\n');applyStudents()}}])},
+  pick:function(d){UI.cur=+d.i;UI.crit=0;UI.keepScroll=false;render()},
+  pickGo:function(d){UI.cur=+d.i;UI.crit=0;go('correct')},
+  prev:function(){nextStudent(-1)},
+  next:function(){nextStudent(1)},
+  focusCrit:function(d){if(UI.crit!==+d.c){UI.crit=+d.c;render()}},
+  level:function(d){var c=+d.c,l=+d.l;setLevel(c,l);var e=ev();if(c===UI.crit&&c<e.crit.length-1)UI.crit=c+1;else UI.crit=c;render()},
+  code:function(d){var e=ev(),g=grade(e,e.students[UI.cur]);if(copyMode(g)){UI.activeCode=d.k;UI.tool='stamp';render();return}g.codes[d.k]=(g.codes[d.k]||0)+1;g.done=false;save();render()},
+  codeMinus:function(d){var e=ev(),g=grade(e,e.students[UI.cur]);if(g.codes[d.k]>1)g.codes[d.k]--;else delete g.codes[d.k];save();render()},
+  bank:function(d){var e=ev(),g=grade(e,e.students[UI.cur]),t=S.bank[+d.i].t;g.comment=(g.comment?g.comment.replace(/\s+$/,'')+' ':'')+t;g.done=false;save();render();var c=$('comment');if(c){c.focus();c.selectionStart=c.selectionEnd=c.value.length}},
+  suggest:function(){var e=ev(),g=grade(e,e.students[UI.cur]);if(!scoreOf(e,g).filled){toast('Note d\'abord au moins un critère');return}g.comment=suggestComment(e,g);g.done=false;save();render();toast('Appréciation proposée — modifie-la librement')},
+  toggleAbs:function(){var e=ev(),g=grade(e,e.students[UI.cur]);g.absent=!g.absent;save();render()},
+  resetGrade:function(){var e=ev(),st=e.students[UI.cur];confirmBox('Effacer la correction de '+st.name+' ?','Niveaux, codes, appréciation et photos de cette copie seront effacés.','Effacer',function(){var og=grade(e,st);for(var i=0;i<og.photos.length;i++)pDel(og.photos[i].id);e.grades[st.id]=blankGrade();save();render()},true)},
+  validate:function(){validate()},
+  pane:function(d){UI.pane=d.p;UI.keepScroll=false;render()},
+  tool:function(d){UI.tool=d.t;if(d.t==='stamp'&&!UI.activeCode)toast('Choisis un code d\'erreur dans le panneau de droite');render()},
+  zoom:function(d){UI.zoom=Math.max(100,Math.min(300,UI.zoom+(+d.z)));render()},
+  undo:function(){undoAnn()},
+  rotPage:function(d){rotatePhoto(d.pid)},
+  delPage:function(d){confirmBox('Supprimer cette page ?','La photo et ses annotations seront supprimées. Les codes posés dessus sont décomptés.','Supprimer',function(){deletePhoto(d.pid)},true)},
+  dlCopy:function(){downloadCopy()},
+  printCopies:function(){printCopies()},
+  copyNotes:function(){copyNotes()},
+  csv:function(){exportCSV()},
+  print:function(){window.print()},
+  codesReset:function(){confirmBox('Rétablir les codes par défaut ?','Tes codes personnalisés seront remplacés.','Rétablir',function(){S.codes=clone(DEF_CODES);save();render()})},
+  codeAdd:function(){S.codes.push({k:'?',label:'Nouveau code',hint:''});save();render()},
+  codeDel:function(d){S.codes.splice(+d.i,1);save();render()},
+  bankReset:function(){confirmBox('Rétablir les phrases par défaut ?','Tes phrases personnalisées seront remplacées.','Rétablir',function(){S.bank=clone(DEF_BANK);save();render()})},
+  bankAdd:function(){S.bank.push({cat:'Points forts',t:''});save();render()},
+  bankDel:function(d){S.bank.splice(+d.i,1);save();render()},
+  libDel:function(d){S.library.splice(+d.i,1);save();render()},
+  backup:function(){download(JSON.stringify(S,null,1),'mark-it-sauvegarde-'+today()+'.json','application/json');toast('Sauvegarde exportée')},
+  wipe:function(){confirmBox('Tout effacer ?','Toutes les évaluations, notes, codes et phrases seront supprimés de cet appareil. Exporte une sauvegarde avant si besoin.','Tout effacer',function(){S=defaults();try{localStorage.removeItem(KEY);localStorage.removeItem('markitV4')}catch(e){}pWipe();save();go('home')},true)}
+};
+function hasGrades(e){for(var k in e.grades)if(e.grades.hasOwnProperty(k)){var g=e.grades[k];for(var x in g.lv)return true;for(var y in g.pts)return true}return false}
+function applyStudents(){
+  var e=ev(),lines=$('stuList').value.split(/\r?\n/),seen={},out=[],old={},i;
+  for(i=0;i<e.students.length;i++)old[e.students[i].name.toLowerCase()]=e.students[i];
+  for(i=0;i<lines.length;i++){
+    var n=lines[i].split('\t')[0].replace(/\s+/g,' ').trim();
+    if(!n||seen[n.toLowerCase()])continue;seen[n.toLowerCase()]=1;
+    out.push(old[n.toLowerCase()]||{id:uid(),name:n});
+  }
+  var keep={};for(i=0;i<out.length;i++)keep[out[i].id]=1;
+  for(var k in e.grades)if(e.grades.hasOwnProperty(k)&&!keep[k]){var og=e.grades[k];if(og.photos)for(var q=0;q<og.photos.length;q++)pDel(og.photos[q].id);delete e.grades[k]}
+  e.students=out;UI.cur=0;save();render();toast(out.length+' élève'+(out.length>1?'s':'')+' dans la liste');
+}
+function validate(){
+  var e=ev(),st=e.students[UI.cur],g=grade(e,st);
+  if(!g.absent){
+    var sc=scoreOf(e,g);
+    if(!sc.complete){
+      for(var i=0;i<e.crit.length;i++)if(ptsOf(e.crit[i],g)==null){UI.crit=i;break}
+      render();toast('Il manque le critère « '+e.crit[UI.crit].name+' »');return;
+    }
+    g.done=true;
+  }
+  save();
+  if(!nextTodo()){render();toast('🎉 Toutes les copies sont corrigées !');setTimeout(function(){go('bilan')},900)}
+}
+function copyNotes(){
+  var e=ev(),lines=[];
+  for(var i=0;i<e.students.length;i++){var g=e.grades[e.students[i].id];if(!g){lines.push('');continue}if(g.absent){lines.push('Abs');continue}var s=scoreOf(e,g);lines.push(s.complete?num(s.total):'')}
+  var txt=lines.join('\n');
+  function fallback(){modal('Notes à copier','<p class="small muted">Une note par ligne, dans l\'ordre de ta liste. Sélectionne tout et copie, puis colle dans la colonne Pronote.</p><textarea class="inp" style="min-height:240px">'+esc(txt)+'</textarea>',[{label:'Fermer'}])}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){toast('Notes copiées : colle-les dans la colonne Pronote')},fallback)}else fallback();
+}
+function exportCSV(){
+  var e=ev(),q=function(v){return '"'+String(v==null?'':v).replace(/"/g,'""').replace(/^[=+@\-]/,"'$&")+'"'};
+  var head=['Élève'];for(var c=0;c<e.crit.length;c++)head.push(e.crit[c].name+' /'+num(e.crit[c].max));
+  head.push('Note /'+num(maxOf(e)));if(maxOf(e)!==20)head.push('Note /20');head.push('Codes','Appréciation');
+  var rows=[head];
+  for(var i=0;i<e.students.length;i++){
+    var st=e.students[i],g=e.grades[st.id],r=[st.name];
+    if(!g||g.absent){for(c=0;c<head.length-1;c++)r.push(g&&g.absent&&c===e.crit.length?'Abs':'');rows.push(r);continue}
+    for(c=0;c<e.crit.length;c++){var p=ptsOf(e.crit[c],g);r.push(p!=null?num(p):'')}
+    var s=scoreOf(e,g);r.push(s.complete?num(s.total):'');if(maxOf(e)!==20)r.push(s.complete?num(Math.round(on20(e,s.total)*100)/100):'');
+    r.push(topCodes(g.codes,20).map(function(k){return k+'x'+g.codes[k]}).join(' '));r.push(g.comment);rows.push(r);
+  }
+  download('﻿'+rows.map(function(r){return r.map(q).join(';')}).join('\r\n'),'mark-it-'+slug(e.title+' '+e.cls)+'.csv','text/csv;charset=utf-8');
+  toast('Fichier tableur exporté');
+}
+function demoEval(){
+  var e=newEval('Exemple — My dream trip to the USA');
+  e.cls='5e Démo';e.task='Write 10 lines about your dream trip to the USA: use can + BV and like + V-ing.';
+  var names=['Léa A.','Sam B.','Lou C.','Noah D.','Iris E.','Malo F.','Inès G.','Tom H.'];
+  for(var i=0;i<names.length;i++)e.students.push({id:uid(),name:names[i]});
+  var data=[[3,2,3,2,2,{BV:2,S:1},'Bon travail sérieux. Point fort : réalisation de la tâche. Attention aux erreurs de type « base verbale ».'],
+    [2,1,1,1,1,{BV:3,T:2,Gal:2},'Des bases à consolider, mais tu peux y arriver. À travailler : structures attendues.'],
+    [3,3,3,3,3,{Sp:1},'Très bon travail, continue comme ça ! Ton vocabulaire est riche et varié.'],
+    [2,2,2,1,2,{BV:2,Art:1,S:2},'Travail encourageant, tu progresses. Réutilise davantage les structures vues en classe.']];
+  for(i=0;i<data.length;i++){var g=blankGrade(),d=data[i];for(var c=0;c<e.crit.length;c++)g.lv[e.crit[c].id]=d[c];g.codes=d[5];g.comment=d[6];g.done=true;e.grades[e.students[i].id]=g}
+  e.grades[e.students[4].id]={lv:{},pts:{},codes:{},comment:'',absent:true,done:false};
+  return e;
+}
+
+
+/* ================= PHOTOS (IndexedDB) ================= */
+var DB=null,DBQ=[],URLS={};
+function db(cb){
+  if(DB)return cb(DB);
+  DBQ.push(cb);if(DBQ.length>1)return;
+  if(!window.indexedDB){toast('Ce navigateur ne permet pas de stocker les photos');return}
+  var r=indexedDB.open('markit-photos',1);
+  r.onupgradeneeded=function(){r.result.createObjectStore('p',{keyPath:'id'})};
+  r.onsuccess=function(){DB=r.result;var q=DBQ;DBQ=[];for(var i=0;i<q.length;i++)q[i](DB)};
+  r.onerror=function(){DBQ=[];toast('Stockage des photos indisponible (navigation privée ?)')};
+}
+function pPut(rec,cb){db(function(d){var tx=d.transaction('p','readwrite');tx.objectStore('p').put(rec);tx.oncomplete=function(){if(cb)cb()};tx.onerror=function(){toast('Photo non enregistrée : espace plein ?')}})}
+function pGet(id,cb){db(function(d){var q=d.transaction('p').objectStore('p').get(id);q.onsuccess=function(){cb(q.result)};q.onerror=function(){cb(null)}})}
+function pDel(id){if(URLS[id]){URL.revokeObjectURL(URLS[id]);delete URLS[id]}db(function(d){d.transaction('p','readwrite').objectStore('p')['delete'](id)})}
+function pDelEval(evalId){db(function(d){var c=d.transaction('p','readwrite').objectStore('p').openCursor();c.onsuccess=function(){var cur=c.result;if(!cur)return;if(cur.value.evalId===evalId)cur['delete']();cur['continue']()}})}
+function pWipe(){try{if(DB){DB.close();DB=null}indexedDB.deleteDatabase('markit-photos')}catch(e){}URLS={}}
+function photoURL(id,cb){if(URLS[id])return cb(URLS[id]);pGet(id,function(r){if(!r||!r.blob)return cb(null);URLS[id]=URL.createObjectURL(r.blob);cb(URLS[id])})}
+function compress(file,cb){
+  var url=URL.createObjectURL(file),im=new Image();
+  im.onload=function(){
+    var M=1900,w=im.naturalWidth,hh=im.naturalHeight,s=Math.min(1,M/Math.max(w,hh)),c=document.createElement('canvas');
+    c.width=Math.round(w*s);c.height=Math.round(hh*s);
+    var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+    URL.revokeObjectURL(url);
+    c.toBlob(function(b){cb(b,c.width,c.height)},'image/jpeg',0.82);
+  };
+  im.onerror=function(){URL.revokeObjectURL(url);toast('Image illisible (format HEIC ? choisis JPEG dans les réglages de l\'appareil photo)');cb(null)};
+  im.src=url;
+}
+function addPhotos(files){
+  var e=ev(),st=e.students[UI.cur],g=grade(e,st),list=[],i=0;
+  for(var k=0;k<files.length;k++)list.push(files[k]);
+  if(!list.length)return;
+  toast('Photo en cours d\'enregistrement…');
+  (function next(){
+    if(i>=list.length){save();UI.pane='copy';UI.keepScroll=false;render();toast(list.length>1?list.length+' pages ajoutées':'Page ajoutée — choisis un code et touche la copie');return}
+    compress(list[i++],function(blob,w,hh){
+      if(!blob)return next();
+      var id=uid();
+      pPut({id:id,evalId:e.id,blob:blob},function(){g.photos.push({id:id,w:w,h:hh});g.ann[id]=[];next()});
+    });
+  })();
+}
+function copyMode(g){return UI.pane==='copy'&&g&&g.photos&&g.photos.length>0}
+function copyPane(e,g){
+  var h='<div class="copy">';
+  if(!g.photos.length){
+    h+='<div class="dropz"><div class="hand">Pas encore de photo pour cette copie</div><p class="muted small" style="margin:6px 0 0">Sur téléphone ou tablette, « Photographier » ouvre directement l\'appareil photo. Plusieurs pages possibles.</p>'+
+      '<div class="row"><label class="btn red">📷 Photographier<input type="file" accept="image/*" capture="environment" data-act-change="photo" hidden></label><label class="btn ghost">🖼 Importer des images<input type="file" accept="image/*" multiple data-act-change="photo" hidden></label></div>'+
+      '<p class="small muted" style="margin-bottom:0">Pas de photo ? Note directement avec les niveaux ci-dessous.</p></div>';
+  }else{
+    var ac=UI.activeCode?codeByKey(UI.activeCode):null;
+    h+='<div class="copybar">'+
+      '<button class="tool'+(UI.tool==='stamp'?' on':'')+'" data-act="tool" data-t="stamp" title="Poser un code d\'erreur">🏷 Code'+(ac?' <span class="cc">'+esc(ac.k)+'</span>':'')+'</button>'+
+      '<button class="tool'+(UI.tool==='tick'?' on':'')+'" data-act="tool" data-t="tick" title="Valider un passage réussi">✓ Réussi</button>'+
+      '<button class="tool'+(UI.tool==='pen'?' on':'')+'" data-act="tool" data-t="pen" title="Stylo rouge">✏️ Stylo</button>'+
+      '<button class="tool'+(UI.tool==='hl'?' on':'')+'" data-act="tool" data-t="hl" title="Surligneur">🖍 Surligneur</button>'+
+      '<button class="tool" data-act="undo" title="Annuler la dernière annotation">↶</button>'+
+      '<span class="spacer"></span>'+
+      '<button class="tool" data-act="zoom" data-z="-50" title="Dézoomer">−</button><span class="small muted">'+UI.zoom+'%</span><button class="tool" data-act="zoom" data-z="50" title="Zoomer">+</button>'+
+      '<label class="tool" title="Ajouter une page">📷 +<input type="file" accept="image/*" capture="environment" data-act-change="photo"></label>'+
+      '<label class="tool" title="Importer des pages">🖼 +<input type="file" accept="image/*" multiple data-act-change="photo"></label>'+
+      '<button class="tool" data-act="dlCopy" title="Télécharger la copie annotée">⬇</button></div>';
+    h+='<div class="copyscroll"><div class="pages" style="width:'+UI.zoom+'%">';
+    for(var i=0;i<g.photos.length;i++){
+      var ph=g.photos[i],ta=(UI.tool==='pen'||UI.tool==='hl')?'none':'manipulation';
+      h+='<div class="pg"><img data-pid="'+ph.id+'" alt="Page '+(i+1)+'" width="'+ph.w+'" height="'+ph.h+'" style="aspect-ratio:'+ph.w+'/'+ph.h+'">'+
+        '<canvas class="anno" data-pid="'+ph.id+'" width="'+ph.w+'" height="'+ph.h+'" style="touch-action:'+ta+'"></canvas>'+
+        (g.photos.length>1?'<span class="pgnum">p. '+(i+1)+'</span>':'')+
+        '<div class="pgtools"><button data-act="rotPage" data-pid="'+ph.id+'" title="Pivoter">⟳</button><button data-act="delPage" data-pid="'+ph.id+'" title="Supprimer la page">🗑</button></div></div>';
+    }
+    h+='</div></div>';
+  }
+  // compact grading under the copy
+  h+='<div class="minicrits">';
+  for(var c=0;c<e.crit.length;c++){
+    var cr=e.crit[c],p=ptsOf(cr,g),ls=g.lv[cr.id],cu=g.pts[cr.id]!=null;
+    h+='<div class="mc"><span class="nm'+(c===UI.crit?' act':'')+'" title="'+esc(cr.name)+'">'+esc(cr.name)+'</span>';
+    for(var l=0;l<cr.levels.length;l++)h+='<button class="'+(ls===l&&!cu?'on':'')+'" style="--c:'+LV_COLORS[l][0]+';--cb:'+LV_COLORS[l][1]+'" data-act="level" data-c="'+c+'" data-l="'+l+'" title="'+esc(cr.levels[l].label+' — '+cr.levels[l].desc)+'">'+num(cr.levels[l].pts)+'</button>';
+    h+='<span class="v">'+(p!=null?num(p):'–')+'/'+num(cr.max)+'</span></div>';
+  }
+  return h+'</div></div>';
+}
+function mountCopy(){
+  var e=ev();if(!e||!e.students.length)return;
+  var g=grade(e,e.students[UI.cur]);
+  var imgs=document.querySelectorAll('img[data-pid]');
+  for(var i=0;i<imgs.length;i++)(function(im){photoURL(im.getAttribute('data-pid'),function(u){if(u)im.src=u})})(imgs[i]);
+  var cvs=document.querySelectorAll('canvas.anno');
+  for(i=0;i<cvs.length;i++)drawAnn(cvs[i].getContext('2d'),cvs[i].width,cvs[i].height,g.ann[cvs[i].getAttribute('data-pid')]||[]);
+}
+function drawAnn(x,w,hh,anns){
+  x.clearRect(0,0,w,hh);
+  var fs=Math.max(18,Math.round(w*0.03));
+  for(var i=0;i<anns.length;i++){
+    var a=anns[i],j;
+    if(a.t==='p'||a.t==='h'){
+      if(!a.p.length)continue;
+      x.save();x.lineCap='round';x.lineJoin='round';
+      if(a.t==='h'){x.strokeStyle='rgba(255,214,0,.38)';x.lineWidth=w*0.022;x.globalCompositeOperation='multiply'}else{x.strokeStyle='#e2463f';x.lineWidth=Math.max(2.5,w*0.0035)}
+      x.beginPath();x.moveTo(a.p[0][0]*w,a.p[0][1]*hh);
+      for(j=1;j<a.p.length;j++)x.lineTo(a.p[j][0]*w,a.p[j][1]*hh);
+      if(a.p.length===1)x.lineTo(a.p[0][0]*w+0.1,a.p[0][1]*hh);
+      x.stroke();x.restore();
+    }else if(a.t==='s'){
+      var cx=a.x*w,cy=a.y*hh;
+      x.save();x.font='700 '+fs+'px "Atkinson Hyperlegible",Arial,sans-serif';
+      var tw=x.measureText(a.k).width,pw=tw+fs*0.7,ph=fs*1.35,rx=cx-pw/2,ry=cy-ph/2,r=ph/2.6;
+      x.fillStyle='rgba(255,255,255,.9)';x.strokeStyle='#e2463f';x.lineWidth=Math.max(2,fs*0.11);
+      x.beginPath();x.moveTo(rx+r,ry);x.lineTo(rx+pw-r,ry);x.quadraticCurveTo(rx+pw,ry,rx+pw,ry+r);x.lineTo(rx+pw,ry+ph-r);x.quadraticCurveTo(rx+pw,ry+ph,rx+pw-r,ry+ph);x.lineTo(rx+r,ry+ph);x.quadraticCurveTo(rx,ry+ph,rx,ry+ph-r);x.lineTo(rx,ry+r);x.quadraticCurveTo(rx,ry,rx+r,ry);x.closePath();
+      x.fill();x.stroke();
+      x.fillStyle='#e2463f';x.textAlign='center';x.textBaseline='middle';x.fillText(a.k,cx,cy+fs*0.04);x.restore();
+    }else if(a.t==='v'){
+      var s=fs*0.9,vx=a.x*w,vy=a.y*hh;
+      x.save();x.strokeStyle='#21977a';x.lineWidth=Math.max(3,fs*0.16);x.lineCap='round';x.lineJoin='round';
+      x.beginPath();x.moveTo(vx-s*0.55,vy);x.lineTo(vx-s*0.12,vy+s*0.45);x.lineTo(vx+s*0.65,vy-s*0.5);x.stroke();x.restore();
+    }
+  }
+}
+function annCtx(){var e=ev();return {e:e,g:grade(e,e.students[UI.cur])}}
+function redrawPid(pid){var c=document.querySelector('canvas.anno[data-pid="'+pid+'"]'),o=annCtx();if(c)drawAnn(c.getContext('2d'),c.width,c.height,o.g.ann[pid]||[])}
+function refreshSideAndScore(){var o=annCtx(),sd=$('side');if(sd)sd.innerHTML=sideCodes(o.g)+sideComment(o.e,o.g);refreshScore();renderTabs()}
+var DRAW=null;
+function ptOf(c,ev0){var r=c.getBoundingClientRect();return [Math.max(0,Math.min(1,(ev0.clientX-r.left)/r.width)),Math.max(0,Math.min(1,(ev0.clientY-r.top)/r.height))]}
+document.addEventListener('pointerdown',function(ev0){
+  var c=ev0.target;if(!c.classList||!c.classList.contains('anno'))return;
+  if(ev0.button>0)return;
+  var pid=c.getAttribute('data-pid'),p=ptOf(c,ev0);
+  DRAW={c:c,pid:pid,start:p,sx:ev0.clientX,sy:ev0.clientY,pts:[p],moved:false,id:ev0.pointerId};
+  if(UI.tool==='pen'||UI.tool==='hl'){ev0.preventDefault();try{c.setPointerCapture(ev0.pointerId)}catch(er){}}
+});
+document.addEventListener('pointermove',function(ev0){
+  if(!DRAW||ev0.pointerId!==DRAW.id)return;
+  if(Math.abs(ev0.clientX-DRAW.sx)+Math.abs(ev0.clientY-DRAW.sy)>8)DRAW.moved=true;
+  if(UI.tool!=='pen'&&UI.tool!=='hl')return;
+  ev0.preventDefault();
+  var p=ptOf(DRAW.c,ev0),last=DRAW.pts[DRAW.pts.length-1];DRAW.pts.push(p);
+  var x=DRAW.c.getContext('2d'),w=DRAW.c.width,hh=DRAW.c.height;
+  x.save();x.lineCap='round';
+  if(UI.tool==='hl'){x.strokeStyle='rgba(255,214,0,.38)';x.lineWidth=w*0.022;x.globalCompositeOperation='multiply'}else{x.strokeStyle='#e2463f';x.lineWidth=Math.max(2.5,w*0.0035)}
+  x.beginPath();x.moveTo(last[0]*w,last[1]*hh);x.lineTo(p[0]*w,p[1]*hh);x.stroke();x.restore();
+});
+function endDraw(ev0){
+  if(!DRAW||ev0.pointerId!==DRAW.id)return;
+  var d=DRAW;DRAW=null;
+  var o=annCtx(),g=o.g,anns=g.ann[d.pid]||(g.ann[d.pid]=[]);
+  if(UI.tool==='pen'||UI.tool==='hl'){
+    var pts=[],k;for(k=0;k<d.pts.length;k+=(d.pts.length>400?2:1))pts.push([Math.round(d.pts[k][0]*10000)/10000,Math.round(d.pts[k][1]*10000)/10000]);
+    anns.push({t:UI.tool==='pen'?'p':'h',p:pts});g.done=false;save();redrawPid(d.pid);return;
+  }
+  if(d.moved||ev0.type==='pointercancel')return; // it was a scroll / pinch
+  var p=d.start,ar=d.c.width/d.c.height;
+  // tap on an existing stamp / tick removes it
+  for(var i=anns.length-1;i>=0;i--){var a=anns[i];if((a.t==='s'||a.t==='v')&&Math.abs(a.x-p[0])<0.035&&Math.abs(a.y-p[1])*(1/ar)<0.035){anns.splice(i,1);if(a.t==='s'){if(g.codes[a.k]>1)g.codes[a.k]--;else delete g.codes[a.k]}g.done=false;save();redrawPid(d.pid);refreshSideAndScore();return}}
+  if(UI.tool==='tick'){anns.push({t:'v',x:p[0],y:p[1]});save();redrawPid(d.pid);return}
+  if(!UI.activeCode){toast('Choisis d\'abord un code d\'erreur dans le panneau de droite');return}
+  anns.push({t:'s',k:UI.activeCode,x:p[0],y:p[1]});g.codes[UI.activeCode]=(g.codes[UI.activeCode]||0)+1;g.done=false;save();redrawPid(d.pid);refreshSideAndScore();
+}
+document.addEventListener('pointerup',endDraw);
+document.addEventListener('pointercancel',endDraw);
+function undoAnn(){
+  var o=annCtx(),g=o.g;
+  for(var i=g.photos.length-1;i>=0;i--){var pid=g.photos[i].id,anns=g.ann[pid];if(anns&&anns.length){var a=anns.pop();if(a.t==='s'){if(g.codes[a.k]>1)g.codes[a.k]--;else delete g.codes[a.k]}save();redrawPid(pid);refreshSideAndScore();return}}
+  toast('Rien à annuler');
+}
+function deletePhoto(pid){
+  var o=annCtx(),g=o.g,anns=g.ann[pid]||[];
+  for(var i=0;i<anns.length;i++)if(anns[i].t==='s'){var k=anns[i].k;if(g.codes[k]>1)g.codes[k]--;else delete g.codes[k]}
+  g.photos=g.photos.filter(function(x){return x.id!==pid});delete g.ann[pid];pDel(pid);save();render();
+}
+function rotatePhoto(pid){
+  var o=annCtx(),g=o.g,ph=null;for(var i=0;i<g.photos.length;i++)if(g.photos[i].id===pid)ph=g.photos[i];if(!ph)return;
+  photoURL(pid,function(u){
+    if(!u)return;var im=new Image();
+    im.onload=function(){
+      var c=document.createElement('canvas');c.width=im.naturalHeight;c.height=im.naturalWidth;
+      var x=c.getContext('2d');x.translate(c.width,0);x.rotate(Math.PI/2);x.drawImage(im,0,0);
+      c.toBlob(function(b){
+        pPut({id:pid,evalId:o.e.id,blob:b},function(){
+          if(URLS[pid]){URL.revokeObjectURL(URLS[pid]);delete URLS[pid]}
+          ph.w=c.width;ph.h=c.height;
+          var anns=g.ann[pid]||[];
+          for(var j=0;j<anns.length;j++){var a=anns[j];if(a.p){for(var q=0;q<a.p.length;q++)a.p[q]=[1-a.p[q][1],a.p[q][0]]}else{var nx=1-a.y;a.y=a.x;a.x=nx}}
+          save();render();
+        });
+      },'image/jpeg',0.85);
+    };
+    im.src=u;
+  });
+}
+function composite(g,ph,cb){
+  photoURL(ph.id,function(u){
+    if(!u)return cb(null);var im=new Image();
+    im.onload=function(){var c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;var x=c.getContext('2d');x.drawImage(im,0,0);var o=document.createElement('canvas');o.width=c.width;o.height=c.height;drawAnn(o.getContext('2d'),o.width,o.height,g.ann[ph.id]||[]);x.drawImage(o,0,0);cb(c)};
+    im.onerror=function(){cb(null)};im.src=u;
+  });
+}
+function downloadCopy(){
+  var o=annCtx(),st=o.e.students[UI.cur],g=o.g,i=0;
+  if(!g.photos.length)return toast('Aucune photo pour cette copie');
+  (function next(){
+    if(i>=g.photos.length)return toast('Copie annotée téléchargée');
+    var n=i++;
+    composite(g,g.photos[n],function(c){
+      if(!c)return next();
+      c.toBlob(function(b){var a=document.createElement('a'),url=URL.createObjectURL(b);a.href=url;a.download=slug(st.name)+'-'+slug(o.e.title)+(g.photos.length>1?'-p'+(n+1):'')+'.jpg';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(url);a.parentNode.removeChild(a);next()},400)},'image/jpeg',0.88);
+    });
+  })();
+}
+function printCopies(){
+  var e=ev(),jobs=[];
+  for(var i=0;i<e.students.length;i++){var st=e.students[i],g=e.grades[st.id];if(!g||g.absent||!g.photos||!g.photos.length)continue;for(var j=0;j<g.photos.length;j++)jobs.push({st:st,g:g,ph:g.photos[j],n:j+1,tot:g.photos.length})}
+  if(!jobs.length)return toast('Aucune copie photographiée dans cette évaluation');
+  toast('Préparation de '+jobs.length+' page'+(jobs.length>1?'s':'')+'…');
+  var out='',k=0;
+  (function next(){
+    if(k>=jobs.length){
+      $('annoprint').innerHTML=out;document.body.classList.add('pc');
+      var done=function(){document.body.classList.remove('pc');$('annoprint').innerHTML='';window.removeEventListener('afterprint',done)};
+      window.addEventListener('afterprint',done);
+      setTimeout(function(){window.print()},300);return;
+    }
+    var jb=jobs[k++];
+    composite(jb.g,jb.ph,function(c){
+      if(c){var sc=scoreOf(e,jb.g);out+='<div class="ap"><div class="ap-h">'+esc(jb.st.name)+' · '+esc(e.title)+(jb.tot>1?' · page '+jb.n+'/'+jb.tot:'')+(sc.complete?' · '+num(sc.total)+'/'+num(maxOf(e)):'')+'</div><img src="'+c.toDataURL('image/jpeg',0.85)+'"></div>'}
+      next();
+    });
+  })();
+}
+
+/* ================= events ================= */
+document.addEventListener('click',function(ev0){
+  var t=ev0.target.closest('[data-act]');if(!t)return;
+  var tn=ev0.target.tagName;if((tn==='INPUT'||tn==='TEXTAREA'||tn==='SELECT')&&t!==ev0.target)return;
+  var a=t.getAttribute('data-act');if(!ACT[a])return;
+  if(t.tagName==='A')ev0.preventDefault();
+  if(a==='open'&&ev0.target.closest('button'))return;
+  ev0.stopPropagation();
+  var d={};for(var i=0;i<t.attributes.length;i++){var at=t.attributes[i];if(at.name.indexOf('data-')===0)d[at.name.slice(5)]=at.value}
+  ACT[a](d);
+});
+document.addEventListener('input',function(e0){
+  var t=e0.target,b=t.getAttribute('data-bind');if(!b)return;
+  var e=ev(),v=t.value,c=+t.getAttribute('data-c'),l=+t.getAttribute('data-l'),i=+t.getAttribute('data-i'),n;
+  switch(b){
+    case 'q':UI.q=v;$('roster').innerHTML=rosterHTML(e);return;
+    case 'e.title':case 'e.cls':case 'e.task':case 'e.date':e[b.slice(2)]=v;save();renderTabs();return;
+    case 'c.name':e.crit[c].name=v;save();return;
+    case 'c.max':n=parseNum(v);if(n==null||n<0)return;var old=e.crit[c].max;e.crit[c].max=n;
+      for(var k=0;k<e.crit[c].levels.length;k++)e.crit[c].levels[k].pts=old?r2(e.crit[c].levels[k].pts*n/old):r2(n*LV_RATIO[k]);
+      var ins=document.querySelectorAll('[data-bind="l.pts"][data-c="'+c+'"]');for(k=0;k<ins.length;k++)ins[k].value=num(e.crit[c].levels[k].pts);
+      $('totmax').textContent=num(maxOf(e));save();return;
+    case 'l.label':e.crit[c].levels[l].label=v;save();return;
+    case 'l.desc':e.crit[c].levels[l].desc=v;save();return;
+    case 'l.pts':n=parseNum(v);if(n==null||n<0)return;e.crit[c].levels[l].pts=n;save();return;
+    case 'adj':var g=grade(e,e.students[UI.cur]),cr=e.crit[c];n=parseNum(v);
+      if(n==null){delete g.pts[cr.id];delete g.lv[cr.id]}else{n=Math.min(cr.max,Math.max(0,n));g.pts[cr.id]=n;delete g.lv[cr.id]}
+      g.done=false;save();refreshScore();return;
+    case 'comment':var g2=grade(e,e.students[UI.cur]);g2.comment=v;g2.done=false;save();return;
+    case 'code.k':case 'code.label':case 'code.hint':S.codes[i][b.slice(5)]=v.trim()===''&&b==='code.k'?'?':v;save();return;
+    case 'bank.cat':case 'bank.t':S.bank[i][b.slice(5)]=v;save();return;
+  }
+});
+document.addEventListener('change',function(e0){
+  var t=e0.target,b=t.getAttribute('data-bind'),a=t.getAttribute('data-act-change');
+  if(b==='e.level'){ev().level=t.value;save();return}
+  if(b==='adj'){var cc=t.closest('.crit');if(cc){var on=cc.querySelectorAll('.chip.on');for(var z=0;z<on.length;z++)on[z].classList.remove('on');var ds=cc.querySelector('.desc');if(ds)ds.textContent=''}return}
+  if(b&&b.indexOf('o.')===0){var k=b.slice(2);UI[k]=t.type==='checkbox'?t.checked:+t.value;render();return}
+  if(a==='loadLib'&&t.value!==''){var lib=S.library[+t.value],e=ev(),apply=function(){e.crit=clone(lib.crit).map(function(c){c.id=uid();return c});save();render();toast('Barème « '+lib.name+' » chargé')};
+    if(hasGrades(e))confirmBox('Remplacer le barème ?','Des copies sont déjà notées : leurs notes par critère seront perdues.','Remplacer',apply,true);else apply();t.value='';return}
+  if(a==='photo'&&t.files&&t.files.length){var fl=[];for(var z=0;z<t.files.length;z++)fl.push(t.files[z]);t.value='';addPhotos(fl);return}
+  if(a==='restore'&&t.files&&t.files[0]){
+    var fr=new FileReader();
+    fr.onload=function(){
+      try{var x=JSON.parse(fr.result);if(!x||x.v!==5||!x.evals)throw 0;
+        confirmBox('Importer cette sauvegarde ?','Elle remplacera toutes les données actuelles de Mark It! sur cet appareil ('+x.evals.length+' évaluation'+(x.evals.length>1?'s':'')+' dans le fichier).','Importer',function(){S=x;if(!S.codes)S.codes=clone(DEF_CODES);if(!S.bank)S.bank=clone(DEF_BANK);if(!S.library)S.library=[];save();go('home');toast('Sauvegarde importée')},true)
+      }catch(err){toast('Fichier non reconnu (sauvegarde Mark It! V5 attendue)')}
+    };
+    fr.readAsText(t.files[0]);t.value='';
+  }
+});
+document.addEventListener('keydown',function(k){
+  if(UI.view!=='correct'||document.querySelector('.ovl'))return;
+  var tg=k.target.tagName;if(tg==='INPUT'||tg==='TEXTAREA'||tg==='SELECT'){if(k.key==='Escape')k.target.blur();return}
+  if((k.metaKey||k.ctrlKey)&&(k.key==='z'||k.key==='Z')&&UI.pane==='copy'){k.preventDefault();undoAnn();return}
+  if(k.metaKey||k.ctrlKey||k.altKey)return;
+  var e=ev();if(!e||!e.students.length||!e.crit.length)return;
+  var g=grade(e,e.students[UI.cur]);
+  if(/^[1-4]$/.test(k.key)&&!g.absent){k.preventDefault();ACT.level({c:UI.crit,l:+k.key-1});return}
+  switch(k.key){
+    case 'ArrowDown':k.preventDefault();if(UI.crit<e.crit.length-1){UI.crit++;render()}break;
+    case 'ArrowUp':k.preventDefault();if(UI.crit>0){UI.crit--;render()}break;
+    case 'ArrowRight':k.preventDefault();nextStudent(1);break;
+    case 'ArrowLeft':k.preventDefault();nextStudent(-1);break;
+    case 'Enter':k.preventDefault();validate();break;
+  }
+});
+window.addEventListener('beforeunload',function(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}});
+
+if(S.currentId&&!ev())S.currentId=null;
+render();
+})();
+</script>
+</body>
+</html>
